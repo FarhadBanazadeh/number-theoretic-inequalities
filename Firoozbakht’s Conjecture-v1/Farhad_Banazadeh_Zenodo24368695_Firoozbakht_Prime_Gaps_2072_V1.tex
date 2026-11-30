@@ -1,0 +1,381 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,microtype,hyperref,tikz,xcolor}
+\usepackage[margin=29mm,headheight=0pt,footskip=15mm]{geometry}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,pdftitle={A Global Verification Criterion for Firoozbakht's Conjecture for Prime Gaps up to 2072},pdfauthor={Farhad Banazadeh}}
+\pagestyle{plain}
+% Matching the reference paper: rotated left-margin labels, positions and colors.
+\definecolor{sidegreen}{HTML}{3A8F66}
+\definecolor{sidegray}{HTML}{595959}
+\definecolor{sideblue}{HTML}{2E88B1}
+\AddToHook{shipout/foreground}{%
+\begin{tikzpicture}[remember picture,overlay]
+  \node[anchor=west,rotate=90,text=sidegreen,font=\fontsize{6.3}{7}\selectfont]
+    at ([xshift=14.7pt,yshift=-340.7pt]current page.north west)
+    {\href{https://orcid.org/0009-0004-7023-0298}{\textcolor{sidegreen}{ORCID / GITHUB}}};
+  \node[anchor=west,rotate=90,text=sidegray,font=\fontsize{6.3}{7}\selectfont]
+    at ([xshift=14.7pt,yshift=-417.4pt]current page.north west)
+    {\href{https://doi.org/10.5281/zenodo.24368695}{\textcolor{sidegray}{V1 [NT] 19 Nov 2026}}};
+  \node[anchor=west,rotate=90,text=sideblue,font=\fontsize{6.3}{7}\selectfont]
+    at ([xshift=14.7pt,yshift=-510.1pt]current page.north west)
+    {\href{https://doi.org/10.5281/zenodo.24368695}{\textcolor{sideblue}{10.5281/zenodo.24368695}}};
+\end{tikzpicture}%
+}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{0.16em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\title{A Global Verification Criterion for Firoozbakht's Conjecture\\for Prime Gaps up to 2072\\[5pt]
+\large Explicit Prime-Counting Bounds and Computational Data up to $10^{20}$}
+\author{Farhad Banazadeh\\
+\texttt{fn.bana@hotmail.com}\\
+ORCID: \href{https://orcid.org/0009-0004-7023-0298}{0009-0004-7023-0298}}
+\date{19 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We develop explicit sufficient conditions for Firoozbakht's conjecture from upper bounds for the prime-counting function, including inequalities of Dusart and the inverse-logarithmic bounds of Axler through the seventh inverse power. Combining Axler's 2024 rational bound with published verification below $2^{64}$ and the Prime Gap List Project's reported exhaustive search to $10^{20}$ yields a global criterion: every consecutive-prime gap of size at most $2072$ satisfies Firoozbakht's inequality, subject to the precise coverage interpretation of the reported computation. We provide the algebraic derivation, numerical thresholds, examples, and a general transfer lemma. We distinguish the established analytic implications from computational inputs and from prospective extensions to gaps of size $2074$ and larger.
+\end{abstract}
+
+
+\section{Introduction and historical context}
+Let $p_n$ be the $n$th prime. Firoozbakht's conjecture, attributed to the Iranian mathematician Farideh Firoozbakht, asserts that the sequence $p_n^{1/n}$ is strictly decreasing. Equivalently,
+\begin{equation}\label{eq:conj}
+p_n^{\,n+1}>p_{n+1}^{\,n}\qquad(n\ge1).
+\end{equation}
+The conjecture is unresolved in general. Its verification for large finite ranges and the derivation of necessary sizes for a hypothetical counterexample are distinct achievements: neither alone proves the conjecture.
+
+Kourbatov studied explicit gap criteria and verified the conjecture over a large computational range \cite{Kourbatov}. A 2023 addendum reports verification below $2^{64}=18\,446\,744\,073\,709\,551\,616$ and states that gaps smaller than $1920$ cannot be counterexamples. This is a global statement about \emph{gap sizes}, not merely a finite verification. The earlier finite-range verification was first pushed to $4\times10^{18}$ and later enlarged using first-occurrence and maximal-gap records. Visser's 2019 work explicitly verifies the conjecture for every starting prime $p<2^{64}$ and develops analogous results for the stronger Nicholson and Farhadian conjectures \cite{Visser}.\par The work of Dusart \cite{Dusart} and Axler \cite{Axler2014,Axler2024} provides explicit upper bounds for $\pi(x)$, which translate into sufficient gap inequalities.
+
+The Prime Gap List Project reports exhaustive analysis up to $10^{20}$ as of 8 May 2026 \cite{PGL}. Our purpose is to combine these published inputs transparently, without claiming an independent exhaustive computation or a proof of the unrestricted conjecture. The precise interpretation of the terminal gap at the computational frontier is identified below as an input requiring documentary confirmation.
+
+\section{Exact reformulation and a sufficient criterion}
+Write
+\[
+p=p_n,\qquad q=p_{n+1}=p+g,\qquad
+g=g_n,\qquad L=\log p,\qquad n=\pi(p).
+\]
+Taking logarithms in \eqref{eq:conj} gives the exact equivalences
+\begin{align}
+p^{n+1}>q^n
+&\iff (n+1)\log p>n\log(p+g)\notag\\
+&\iff n\log\left(1+\frac gp\right)<L,\label{eq:exact}\\
+&\iff g<p\left(\exp\left(\frac{L}{\pi(p)}\right)-1\right).\label{eq:exactgap}
+\end{align}
+The strict inequality is important: equality in \eqref{eq:exactgap} would not suffice.
+
+\begin{lemma}[Prime-counting upper-bound criterion]\label{lem:upper}
+Let $U(p)>0$ satisfy $\pi(p)\le U(p)$. Either of the following conditions is sufficient for \eqref{eq:conj}:
+\begin{align}
+g&<p\left(\exp\left(\frac{L}{U(p)}\right)-1\right),\label{eq:exp}\\
+g&\le \frac{pL}{U(p)}.\label{eq:simple}
+\end{align}
+\end{lemma}
+\begin{proof}
+For \eqref{eq:exp}, monotonicity of the logarithm gives
+$\pi(p)\log(1+g/p)\le U(p)\log(1+g/p)<L$.
+For \eqref{eq:simple}, the strict elementary inequality
+$\log(1+t)<t$ for $t>0$ yields
+\[
+\pi(p)\log(1+g/p)<\pi(p)\frac gp
+\le U(p)\frac gp\le L.
+\]
+Apply \eqref{eq:exact}.
+\end{proof}
+In particular, if $U(p)=pA(L)/L$, a sufficient condition is
+\begin{equation}\label{eq:Acriterion}
+g\le\frac{L^2}{A(L)}.
+\end{equation}
+If $U(p)=p/B(L)$ with $B(L)>0$, it is enough that
+\begin{equation}\label{eq:Bcriterion}
+g\le LB(L).
+\end{equation}
+
+\section{Explicit bounds of Dusart}
+We record three useful published forms of explicit upper bounds for $\pi(x)$ from Dusart \cite[Theorem 6.9]{Dusart}; their hypotheses must be checked before use:
+\begin{align}
+\pi(x)&\le \frac{x}{\log x}\left(1+\frac{1.2762}{\log x}\right)
+&& (x>1),\label{eq:dus1}\\
+\pi(x)&\le \frac{x}{\log x-1.1}
+&& (x\ge 60184),\label{eq:dus2}\\
+\pi(x)&\le \frac{x}{\log x}
+\left(1+\frac1{\log x}+\frac{2.334}{(\log x)^2}\right)
+&& (x\ge 2953652287).\label{eq:dus3}
+\end{align}
+The denominator in \eqref{eq:dus2} is positive throughout its stated range. By Lemma~\ref{lem:upper}, the corresponding sufficient thresholds are
+\begin{align}
+D_1(L)&=\frac{L^2}{1+1.2762/L},\label{eq:D1}\\
+D_2(L)&=L(L-1.1)=L^2-1.1L,\label{eq:D2}\\
+D_3(L)&=\frac{L^2}{1+1/L+2.334/L^2}.\label{eq:D3}
+\end{align}
+For comparison, a putative estimate $\pi(p)<p/(L-4)$, \emph{only in a range where independently justified}, would imply the sufficient inequality $g\le L^2-4L$. This exploratory expression is not used as a global theorem.
+
+\section{Axler's inverse-logarithmic expansions}
+\subsection{An earlier eight-term bound}
+An earlier explicit expansion, retained for historical comparison and not needed in the main proof, takes the form
+\begin{align}
+\pi(x)&<\frac{x}{L}A_{\mathrm{old}}(L),\qquad L=\log x,\label{eq:Aold}\\
+A_{\mathrm{old}}(L)&=
+1+\frac1L+\frac2{L^2}+\frac{6.35}{L^3}
++\frac{24.35}{L^4}+\frac{121.75}{L^5}
++\frac{730.5}{L^6}+\frac{6801.4}{L^7}.\notag
+\end{align}
+In the range of validity established in the cited source, \eqref{eq:Acriterion} gives $g\le L^2/A_{\mathrm{old}}(L)$. We retain this expression as a numerical comparison only; its historical attribution and exact validity threshold should be checked separately before it is cited as a theorem.
+
+\subsection{The improved seventh-inverse-power bound}
+Axler's 2024 Proposition 5 \cite{Axler2024} gives an explicit estimate of the form
+\begin{align}
+\pi(x)&<\frac{x}{L}A_7(L),\label{eq:A7}\\
+A_7(L)&=1+\frac1L+\frac2{L^2}+\frac{6.024334}{L^3}
++\frac{24.024334}{L^4}+\frac{120.12167}{L^5}\notag\\
+&\quad+\frac{720.73002}{L^6}+\frac{6098}{L^7}.\notag
+\end{align}
+Thus, in its validity range,
+\begin{equation}\label{eq:H7}
+g\le H_7(L):=\frac{L^2}{A_7(L)}
+\end{equation}
+is sufficient. The displayed upper bound is valid for every $x>1$, as stated in Axler's Proposition 5. The bracket includes powers through $L^{-7}$, corresponding to a final term of order $x/L^8$ in the bound for $\pi(x)$. The familiar asymptotic series with factorial coefficients cannot itself be substituted for an explicit inequality without an error estimate.
+
+\subsection{Axler's 2024 rational estimate}
+The decisive estimate used here is Axler's Theorem 2 \cite{Axler2024}:
+\begin{equation}\label{eq:axler}
+\pi(x)<\frac{x}{B(\log x)}\qquad(x\ge48),
+\end{equation}
+where
+\begin{align}
+B(L)={}&L-1-\frac1L-\frac{3.024334}{L^2}
+-\frac{12.975666}{L^3}-\frac{71.048668}{L^4}\notag\\
+&-\frac{461.364417856444}{L^5}-\frac{4331.1}{L^6}.\label{eq:B}
+\end{align}
+For $L\ge64\log2$, $B(L)>0$. Define
+\begin{align}
+F(L):=LB(L)
+={}&L^2-L-1-\frac{3.024334}{L}
+-\frac{12.975666}{L^2}-\frac{71.048668}{L^3}\notag\\
+&-\frac{461.364417856444}{L^4}
+-\frac{4331.1}{L^5}.\label{eq:F}
+\end{align}
+Then $g\le F(\log p)$ suffices for Firoozbakht's inequality at every prime $p\ge2^{64}$. Differentiation yields
+\begin{align}
+F'(L)={}&2L-1+\frac{3.024334}{L^2}
++\frac{25.951332}{L^3}+\frac{213.146004}{L^4}\notag\\
+&+\frac{1845.457671425776}{L^5}
++\frac{21655.5}{L^6}>0\qquad(L\ge1).\label{eq:deriv}
+\end{align}
+Thus the threshold is strictly increasing on the entire range of application.
+
+\section{Further algebraic consequences of the criterion}
+\subsection{Two forms of the same threshold}
+The exponential criterion in Lemma~\ref{lem:upper} is sharper than the linear one. Indeed, for $z>0$,
+\begin{equation}\label{eq:expcompare}
+e^z-1=z+\frac{z^2}{2}+\frac{z^3}{6}+\cdots>z.
+\end{equation}
+Substituting $z=L/U(p)$ gives
+\[
+\frac{pL}{U(p)}<p\left(e^{L/U(p)}-1\right).
+\]
+Thus a prime gap can fail the simpler sufficient condition without being a counterexample to Firoozbakht's conjecture. The distinction is particularly relevant near an integer gap threshold.
+
+For the Axler denominator, the corresponding sufficient real-valued threshold is
+\begin{equation}\label{eq:E}
+E(L)=e^L\left[\exp\left(\frac{LB(L)}{e^L}\right)-1\right].
+\end{equation}
+Since $e^t-1\ge t+t^2/2$ for $t>0$, one has the exact comparison
+\begin{equation}\label{eq:Ebound}
+E(L)\ge F(L)+\frac{F(L)^2}{2e^L}>F(L).
+\end{equation}
+The difference is positive but extremely small at $10^{20}$: the correction term in \eqref{eq:Ebound} is about $2.15\times10^{-14}$. In particular it does not bridge the distance from $F(20\log10)$ to $2074$.
+
+\subsection{Counterexample exclusion}
+Taking the contrapositive of Lemma~\ref{lem:upper}, if Firoozbakht's conjecture fails at a prime $p\ge2^{64}$, then its following gap must obey
+\begin{equation}\label{eq:counter}
+g>F(\log p).
+\end{equation}
+This is a \emph{necessary} condition for a counterexample, not a sufficient one. For $p\ge10^{20}$ it implies $g>2073.6349\ldots$. Because every gap between odd primes is even, such a hypothetical counterexample must have $g\ge2074$. This observation explains the integer cutoff of the main theorem.
+
+\subsection{Monotonicity without numerical sampling}
+Write $F(L)=L^2-L-1-\sum_{j=1}^{5}c_j L^{-j}$ with all $c_j>0$. Then
+\[
+F'(L)=2L-1+\sum_{j=1}^{5}j c_j L^{-j-1}>0\qquad(L\ge1).
+\]
+Thus for any fixed $X\ge e$, the minimum of $F(\log p)$ over $p\ge X$ occurs at the left boundary $X$. This analytic fact is what allows a single numerical threshold to control an infinite tail of prime gaps; it does not rely on the distribution of primes beyond $X$.
+
+\subsection{The importance of integer parity}
+All consecutive primes after $(2,3)$ are odd, and therefore all corresponding gaps are even. A continuous threshold $T$ strictly between $2072$ and $2074$ excludes all even gap sizes through $2072$. More generally, if $2m<T<2m+2$, the analytic criterion guarantees every even gap at most $2m$. This discretization explains why modest improvements in $F$ need not change the strongest stated integer threshold.
+
+\section{Numerical thresholds and worked examples}
+The following values are evaluations of \eqref{eq:F}, not empirical claims about the existence of prime gaps at the displayed arguments:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Argument $x$ & $F(\log x)$\\
+\midrule
+$2^{64}$ & $1922.49839885984210268\ldots$\\
+$10^{20}$ & $2073.63490038032952935\ldots$\\
+$101412319996363309069$ & $2074.91279188389439626\ldots$\\
+$1.32\times10^{20}$ & $2099.00565865999303987\ldots$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two values imply strict comparisons $1724<F(64\log2)$ and $2072<F(20\log10)$ with comfortable numerical margins.
+
+\paragraph{Small exact example.}
+For consecutive primes $p_4=7$ and $p_5=11$, the exact criterion reads
+\[
+4\log(11/7)<\log7.
+\]
+Indeed the two sides are approximately $1.80794$ and $1.94591$, respectively.
+
+\paragraph{Reported gap of size 1724.}
+The Prime Gap List records a gap of size $1724$ beginning at
+$p=68068810283234182907$. Since $p>2^{64}$,
+\[
+1724<1922.4983988<F(\log p).
+\]
+Hence this pair satisfies Firoozbakht's inequality independently of an exact evaluation of $\pi(p)$.
+
+\paragraph{Reported gap of size 1854.}
+A gap of size $1854$ is recorded at
+$P_*=101412319996363309069$. Its local safety follows from
+\[
+1854<F(\log P_*)=2074.91279188\ldots.
+\]
+The verification of this \emph{individual} gap does not, by itself, establish exhaustive coverage of all preceding gaps.
+
+\paragraph{Exact prime-counting benchmark.}
+The known exact value
+$\pi(10^{20})=2220819602560918840$ gives
+\[
+10^{20}\left[\exp\left(\frac{\log(10^{20})}{\pi(10^{20})}\right)-1\right]
+=2073.63541850840987\ldots.
+\]
+Since $10^{20}$ is not itself prime, this is a benchmark for the analytic bound, not an application of the conjecture at a prime.
+
+\section{A global criterion for gaps at most 2072}
+We separate the mathematical implication from the published computational inputs.
+
+\begin{itemize}
+\item[(C1)] The published verification cited in \cite{Kourbatov,Visser} establishes Firoozbakht's inequality for all consecutive-prime pairs with starting prime $p<2^{64}$.
+\item[(C2)] The Prime Gap List Project's reported exhaustive analysis through $10^{20}$ \cite{PGL} entails that every consecutive-prime gap with starting prime $2^{64}\le p<10^{20}$ has size at most $1724$, \emph{including any gap crossing the upper endpoint}. The endpoint-coverage clause is stated explicitly because it requires confirmation from the computational documentation.
+\end{itemize}
+
+\begin{theorem}[Global gap-size criterion, conditional on C1--C2]\label{thm:main}
+Assume the computational inputs \emph{(C1)} and \emph{(C2)} as stated. If $p_n,p_{n+1}$ are consecutive primes and
+\[
+p_{n+1}-p_n\le2072,
+\]
+then $p_n^{n+1}>p_{n+1}^{n}$.
+\end{theorem}
+\begin{proof}
+Put $p=p_n$ and $g=p_{n+1}-p_n$.
+If $p<2^{64}$, the assertion follows from (C1).
+If $2^{64}\le p<10^{20}$, (C2) gives $g\le1724$ and
+\[
+g\le1724<1922.4983988<F(64\log2)\le F(\log p).
+\]
+If $p\ge10^{20}$, the hypothesis $g\le2072$ and monotonicity give
+\[
+g\le2072<2073.6349003<F(20\log10)\le F(\log p).
+\]
+In the last two cases, \eqref{eq:axler} and Lemma~\ref{lem:upper} prove \eqref{eq:conj}. The cases exhaust all starting primes.
+\end{proof}
+
+\begin{remark}
+The theorem is a rigorous implication from (C1)--(C2), but it should not be presented as an independently certified computational theorem until the interpretation of the terminal coverage in (C2) has been documented. The pair $(2,3)$ is already covered by (C1). All gaps between consecutive odd primes are even, so the next size beyond $2072$ is $2074$.
+\end{remark}
+
+\section{Comparison with previous Firoozbakht results}
+The relevant comparisons involve two logically different kinds of statement: verification for \emph{all primes below a height}, and exclusion of counterexamples for \emph{all gaps below a size}. The distinction is summarized in Table~\ref{tab:compare}.
+\begin{table}[ht]
+\centering\small
+\caption{Selected published results and the present conditional criterion.}\label{tab:compare}
+\begin{tabular}{@{}p{.22\linewidth}p{.30\linewidth}p{.38\linewidth}@{}}
+\toprule
+Source & Quantitative scope & Logical meaning\\
+\midrule
+Kourbatov (2015) & $p<4\times10^{18}$ & Finite-range verification using first-occurrence gaps.\\
+Visser (2019) & $p<2^{64}$ & Finite-range verification; also treats Nicholson and Farhadian.\\
+Kourbatov (2023 addendum) & $p<2^{64}$; $g<1920$ & Finite-range verification and global exclusion for even gaps through $1918$.\\
+Prime Gap List (2026) & Reported exhaustive frontier $10^{20}$ & Computational gap data, not itself a proof of the conjecture.\\
+Present work & $g\le2072$ & Global gap-size criterion, conditional on the documented coverage assumption (C2).\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What is and is not strengthened}
+The gap-size threshold increases from $1918$ to $2072$, a difference of $154$ in the allowed even gap size. The new assertion does not claim that Firoozbakht's conjecture is verified for \emph{every} prime above $10^{20}$; the theorem only covers those pairs whose gap is at most $2072$. It also does not improve the verified $2^{64}$ range for Nicholson's or Farhadian's stronger conjectures.
+
+Kourbatov's sufficient inequality $g<\log^2p-\log p-1.17$ for $p\ge29$ \cite{KourbatovBounds} has a simpler analytic shape than the Axler-based threshold here. Our bound $F(L)$ contains additional negative inverse powers, so at the same large $L$ it is actually \emph{smaller} than $L^2-L-1.17$. The quantitative advance claimed here is therefore not an intrinsically stronger local inequality than Kourbatov's. It is the combination of a specified analytic bound with a later computational frontier that yields the $2072$ global gap-size conclusion. This qualification is important when assessing novelty.
+
+\subsection{A comparison at the two computational frontiers}
+At $2^{64}$ the Axler expression gives $F(64\log2)\approx1922.4984$. At $10^{20}$ it gives $F(20\log10)\approx2073.6349$. The latter is sufficient for all even gaps up to $2072$; the former is comfortably above the recorded gap maximum $1724$ on the intermediate interval. The calculation therefore splits the prime line into a verified finite initial segment, a finite gap-data segment, and an analytically controlled infinite tail. This is a \emph{three-region proof strategy} rather than an unrestricted proof of the conjecture.
+
+\section{Transfer principle and possible extensions}
+\begin{lemma}[Verified-range transfer]\label{lem:transfer}
+Let $X_0<X_1$, with $\log X_0\ge64\log2$. Suppose Firoozbakht's inequality has been verified for every starting prime $p<X_0$; every gap beginning at $X_0\le p<X_1$ has size at most $M$; and $M<F(\log X_0)$. Then every consecutive-prime gap with
+\[
+g<F(\log X_1)
+\]
+satisfies Firoozbakht's inequality.
+\end{lemma}
+\begin{proof}
+Below $X_0$ use the first hypothesis. For $X_0\le p<X_1$,
+$g\le M<F(\log X_0)\le F(\log p)$. For $p\ge X_1$,
+$g<F(\log X_1)\le F(\log p)$. Apply Lemma~\ref{lem:upper}.
+\end{proof}
+
+For each positive even integer $g$, let $X_g$ be the unique large solution of $F(\log X_g)=g$. By strict monotonicity, a gap of size $g$ beginning at or beyond $X_g$ automatically satisfies Firoozbakht's inequality. Numerical root finding gives
+\begin{align*}
+X_{2074}&\approx1.004015316579167\times10^{20},\\
+X_{2076}&\approx1.026292419157484\times10^{20},\\
+X_{2078}&\approx1.049052727327803\times10^{20}.
+\end{align*}
+Consequently, assuming (C1)--(C2), to extend Theorem~\ref{thm:main} through $2074$ it suffices to establish that no gap of \emph{exactly} $2074$ starts in $[10^{20},X_{2074})$. A first \emph{known} occurrence at a later location is not a certificate of absence in this interval. A question seeking the requisite coverage information was submitted to the Prime Gap List maintainers \cite{Inquiry}.
+
+The analytic value $F(\log(1.32\times10^{20}))>2099$ would permit gaps through $2098$ beyond that boundary. This does \emph{not} establish a global $2098$ result without adequate verified coverage of the intervening region.
+
+\section{Relation to earlier results, limitations, and reproducibility}
+The main numerical threshold $2072$ is larger than the global gap-size threshold $1918$ described in Kourbatov's 2023 addendum \cite{Kourbatov}. This is a comparison of \emph{specific reported thresholds}, not a claim that the general method is new or that all subsequent literature has been superseded. The combination of analytic prime-counting bounds with maximal-gap data has clear precedents, particularly \cite{Visser}. An independent novelty review remains appropriate before journal submission.
+
+The calculations in this paper require only evaluation of the explicit rational expression \eqref{eq:F}. For a fully machine-checkable certificate, the displayed comparisons can be enclosed with directed-rounding interval arithmetic; the margins in the proof are sufficiently large that modest rational enclosures suffice. No independent prime-gap sieve beyond the cited project data is claimed.
+
+The unresolved documentary question is whether the project statement ``exhaustively analyzed to $10^{20}$'' guarantees the exact coverage clause (C2) for \emph{all gaps starting below} that boundary. Until confirmed, the conclusion is explicitly stated conditional on this clause. The further targets $2074$ and $2098$ are research directions, not theorems established here.
+
+\section{Independent arithmetic audit and boundary checks}
+For reproducibility, all key numerical comparisons can be performed with rational arithmetic after enclosing logarithms. In particular, for $L\in[a,b]$ with $a\ge1$, monotonicity gives
+\begin{equation}\label{eq:interval}
+F(a)\le F(L)\le F(b).
+\end{equation}
+A rigorous enclosure of $\log 2$ and $\log10$ therefore yields a rigorous enclosure of the two threshold values without evaluating $\pi(x)$ or running a prime sieve. For instance, the simple rational interval $44.3614<64\log2<44.3615$ is sufficient to show $F(64\log2)>1922$, and $46.0517<20\log10<46.0518$ suffices to show $F(20\log10)>2073$. The stronger displayed decimal values are supplementary diagnostics; the proof only requires the inequalities $F(64\log2)>1724$ and $F(20\log10)>2072$.
+
+\begin{proposition}[Boundary-crossing issue]\label{prop:boundary}
+An exhaustive list of gaps whose \emph{both endpoints} are below $X$ does not by itself bound the gap whose starting prime is the last prime below $X$.
+\end{proposition}
+\begin{proof}
+Let $p<X$ be the largest prime below $X$ and let $q$ be the next prime. If $q\ge X$, then the pair $(p,q)$ is absent from a list restricted to pairs with both endpoints below $X$. Hence such a list provides no upper bound for $q-p$. The starting-prime coverage required in (C2) must therefore be checked separately or established by an explicit terminal prime certificate.
+\end{proof}
+This observation does not undermine the analytic part of Theorem~\ref{thm:main}; it identifies precisely which computational fact is needed to promote the conditional theorem to an unconditional one. A gap crossing $10^{20}$ may also be checked directly once the consecutive primes straddling that boundary are documented.
+
+\subsection{Audit of source conditions and coefficients}
+Theorem 2 of Axler (2024) explicitly states $x\ge48$ and uses the coefficients $3.024334$, $12.975666$, $71.048668$, $461.364417856444$, and $4331.1$. Proposition 5 in the same paper gives the eighth-term upper bound with coefficients $6.024334$, $24.024334$, $120.12167$, $720.73002$, and $6098$, for $x>1$. These are transcribed into \eqref{eq:B} and \eqref{eq:A7}. The polynomial derivative \eqref{eq:deriv} follows by direct termwise differentiation. The elementary strict inequality $\log(1+t)<t$ supplies the strictness even when the gap satisfies a weak inequality $g\le F(L)$.
+
+The Dusart bounds and the historical eight-term comparison are not required for the main theorem. This separation is deliberate: a correction to a secondary comparison would not affect the core argument. The computational coverage statement (C2), rather than the algebra, remains the outstanding item for external confirmation.
+
+\section{Conclusion}
+An explicit upper bound for $\pi(x)$ converts Firoozbakht's inequality into a monotone gap threshold. Using the published computational inputs as precisely stated, the argument establishes a global sufficient criterion for all consecutive-prime gaps of size at most $2072$, regardless of where such a gap occurs. The approach also identifies short, sharply defined intervals whose certified analysis would permit future extensions. This work does not resolve Firoozbakht's conjecture in full.
+
+\begin{thebibliography}{9}
+\bibitem{Dusart} P. Dusart, ``Estimates of Some Functions over Primes without R.H.,'' 2010. \url{https://arxiv.org/abs/1002.0442}.
+\bibitem{Axler2014} C. Axler, ``New bounds for the prime counting function $\pi(x)$,'' \url{https://arxiv.org/abs/1409.1780}.
+\bibitem{Axler2024} C. Axler, ``Effective Estimates for Some Functions Defined over Primes,'' \emph{Integers} \textbf{24} (2024), A34. \url{https://math.colgate.edu/~integers/y34/y34.pdf}.
+\bibitem{Kourbatov} A. Kourbatov, ``Verification of the Firoozbakht conjecture for primes up to four quintillion,'' 2015, with 2023 addendum. \url{https://arxiv.org/abs/1503.01744}.
+\bibitem{KourbatovBounds} A. Kourbatov, ``Upper Bounds for Prime Gaps Related to Firoozbakht's Conjecture,'' \emph{Journal of Integer Sequences} \textbf{18} (2015), Article 15.11.2. \url{https://cs.uwaterloo.ca/journals/JIS/VOL18/Kourbatov/kourb7.html}.
+\bibitem{Visser} M. Visser, ``Verifying the Firoozbakht, Nicholson, and Farhadian Conjectures up to the 81st Maximal Prime Gap,'' \emph{Mathematics} \textbf{7} (2019), 691. \url{https://www.mdpi.com/2227-7390/7/8/691}.
+\bibitem{PGL} Prime Gap List Project, ``Exhaustively analyzed gaps'' (reported frontier $10^{20}$, 8 May 2026). \url{https://primegap-list-project.github.io/fully-analyzed/}.
+\bibitem{Records} Prime Gap List Project, ``Prime gap lists and records.'' \url{https://primegap-list-project.github.io/lists/}.
+\bibitem{Inquiry} F. Banazadeh, ``Inquiry about exhaustive prime-gap coverage near $10^{20}$,'' Prime Gap List Project, GitHub issue \#41, November 2026. \url{https://github.com/primegap-list-project/prime-gap-list/issues/41}.
+\end{thebibliography}
+\end{document}
