@@ -200,21 +200,21 @@ It is stronger in quantifier structure than a statement asserting strictness mer
 
 For an integer X at least 2, define
 
-$$
-E_{\mathrm{all}}(X)=|\{X<a\leq2X:\exists b,\ 2\leq b\leq a,\ D(a,b)\leq0\}|.
-$$
+```math
+E_{\mathrm{all}}(X)=\left|\lbrace X \lt a \leq 2X:\exists b,\ 2\leq b\leq a,\ D(a,b)\leq 0\rbrace\right|
+```
 
 Define the length-two exceptional count by
 
-$$
-E_2(X)=|\{X<a\leq2X:D(a,2)=0\}|.
-$$
+```math
+E_2(X)=\left|\lbrace X \lt a\leq 2X:D(a,2)=0\rbrace\right|
+```
 
 Finally, define
 
-$$
-V(X)=|\{X<a\leq2X:\exists b,\ 2\leq b\leq a,\ D(a,b)<0\}|.
-$$
+```math
+V(X)=\left|\lbrace X \lt a\leq 2X:\exists b,\ 2\leq b\leq a,\ D(a,b)\lt 0\rbrace\right|
+```
 
 These counting functions distinguish all failures of strictness from genuine violations of the original non-strict conjecture.
 
@@ -723,29 +723,27 @@ This framework supplies a nonnegative majorant for prime counts in short interva
 
 For a fixed parameter
 
-$$
-0<\delta<\frac14,
-$$
+```math
+0 \lt \delta \lt \frac{1}{4}
+```
 
 take
 
-$$
-R=\lfloor X^\delta\rfloor.
-$$
+```math
+R = \lfloor X^{\delta} \rfloor
+```
 
 The publication establishes a centered mean-square estimate of the form
 
-$$
-\sum_{X<a\leq2X}
-\left(\sum_{j=1}^{h}W(a+j)-\frac{h}{G}\right)^2
-=O_\delta\left(Xh(\log X)^{15}\right),
-$$
+```math
+\sum_{X \lt a \leq 2X} \left(\sum_{j=1}^{h} W(a+j) - \frac{h}{G}\right)^2 = O_{\delta}\left(Xh(\log X)^{15}\right)
+```
 
 where
 
-$$
-G\sim\delta\log X.
-$$
+```math
+G \sim \delta \log X
+```
 
 The proof combines divisor expansions, Fourier coefficients, rational-frequency separation, and elementary bounds for divisor functions.
 
@@ -753,14 +751,23 @@ This estimate controls upper-tail events for short translated intervals.
 
 ## 28. Fixed-Order Factorial Moments
 
-For every fixed integer order r at least 2, uniformly for integer lengths from 1 through X,
+For every fixed integer order
 
-$$
-\boxed{
-\sum_{X<a\leq2X}\binom{N(a,h)}{r}
-=O_r\left(\frac{Xh^r}{(\log X)^r}\right).
-}
-$$
+```math
+r \geq 2
+```
+
+uniformly for integer lengths satisfying
+
+```math
+1 \leq h \leq X
+```
+
+the publication establishes
+
+```math
+\sum_{X \lt a \leq 2X} \binom{N(a,h)}{r} = O_r\left(\frac{Xh^r}{(\log X)^r}\right)
+```
 
 The proof uses upper-bound sieve estimates for prime configurations and averaged arithmetic factors associated with differences between offsets.
 
