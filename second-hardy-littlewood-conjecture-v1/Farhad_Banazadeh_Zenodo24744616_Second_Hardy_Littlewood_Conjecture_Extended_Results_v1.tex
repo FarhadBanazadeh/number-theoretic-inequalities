@@ -1,0 +1,1125 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,array,calc}
+\usepackage{xurl,graphicx,xcolor}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Second Hardy--Littlewood Conjecture: pi(a)+pi(b) >= pi(a+b). Strictness for Almost All Starting Points and in Explicit Finite Regions},pdfauthor={Farhad Banazadeh}}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{supplementaryresult}{Proposition}[section]
+\newtheorem{supplementarylemma}{Lemma}[section]
+\newtheorem{lemma}{Lemma}
+\setcounter{lemma}{2}
+\newtheorem{corollary}{Corollary}
+\setcounter{corollary}{5}
+\newcommand{\li}{\operatorname{li}}
+\newcommand{\e}{\mathrm e}
+\newcommand{\N}{N(a,b)}
+\newcommand{\D}{D(a,b)}
+\title{The Second Hardy--Littlewood Conjecture\\
+       \(\pi(a)+\pi(b)\ge\pi(a+b)\)\\[4pt]
+       \normalsize Strictness for Almost All Starting Points and in Explicit Finite Regions}
+\author{Farhad Banazadeh\\
+\small \href{mailto:fn.bana@hotmail.com}{fn.bana@hotmail.com}\\
+\small ORCID \href{https://orcid.org/0009-0004-7023-0298}{0009-0004-7023-0298}}
+\date{29 November 2026}
+\DeclareUnicodeCharacter{03C8}{\ensuremath{\psi}}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\definecolor{marginprofile}{RGB}{0,140,0}
+\newcommand{\articlemargin}{%
+  \rotatebox[origin=Bl]{90}{%
+    \normalfont\fontsize{7.528125}{9}\selectfont
+    \href{https://doi.org/10.5281/zenodo.24744616}{\textcolor{blue}{10.5281/zenodo.24744616}}%
+    \space\kern2.3475bp V1 [NT] 29 Nov 2026%
+    \space\kern-.6600bp\href{https://orcid.org/0009-0004-7023-0298}{\textcolor{marginprofile}{ORCID}}%
+    \textcolor{marginprofile}{/}\space
+    \href{https://github.com/FarhadBanazadeh/sequence-computations}{\textcolor{marginprofile}{GITHUB}}%
+  }%
+}
+\AddToHook{shipout/foreground}{%
+  \put(16.065bp,-627.714bp){\articlemargin}%
+}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let \(D(a,b)=\pi(a)+\pi(b)-\pi(a+b)\) for integers \(a\ge b\ge2\).
+For a set of starting points \(a\) of natural density one, \(D(a,b)>0\)
+for every \(2\le b\le a\). On \((X,2X]\), the number of starting points
+with an exception is
+\(2X/\log X+2(1-2\log2)X/\log^2X+O(X/\log^3X)\).
+The main terms come from equality at \(b=2\).
+A finite admissibility computation, upper-sieve moments, and
+short-interval estimates of Guth and Maynard give
+\(O(X/\log^{99}X)\) additional exceptional starting points and
+\(O(X/\log^{100}X)\) starting points with any \(D(a,b)<0\).
+Using Engelsma's tabulation of minimal admissible widths improves
+these bounds to \(O(X/\log^{223}X)\) and \(O(X/\log^{310}X)\),
+respectively. Explicit sufficient conditions for strictness include
+\(b\ge1.686437\sqrt a\) for \(b\ge88789\), \(a+b\le10^{19}\), and
+\(b\ge382.278\sqrt a\) for \(a\ge5\cdot10^{18}\),
+\(a+b\le1.101\cdot10^{26}\).
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+\subsection{The conjecture and earlier results}
+Let \(\pi(x)\) count the primes at most \(x\). The second
+Hardy--Littlewood conjecture, traditionally traced to Hardy and
+Littlewood's 1923 work on additive prime problems
+\cite{HL1923,Dus02,HR}, asserts that
+\(\pi(a+b)\le\pi(a)+\pi(b)\) for all integers \(a,b\ge2\).
+Equivalently, the interval \((a,a+b]\) should contain at most as
+many primes as \((0,b]\). By symmetry one may take \(a\ge b\).
+
+Early work concentrated on special cases and finite verification.
+Schinzel and Sierpi\'nski established the inequality for lengths
+up to \(132\) in 1958. Schinzel extended the bound to \(146\)
+\cite[p.~296]{Dus02}. In 1962 Segal expressed the conjecture
+as inequalities between indexed primes and verified it for
+\(a+b\le101{,}081\) \cite{Segal,Ax19}. Panaitopol later extended the
+computational range to \(3{,}497{,}861\), and Axler's preprint reports
+verification through \(39{,}708{,}229{,}123\)
+\cite[Section~2]{Ax19}.
+
+A structural obstruction emerged in the work of Hensley and Richards
+\cite{HR}. They constructed admissible sets in intervals of length
+\(b\) with more than \(\pi(b)\) elements. Admissibility means that the
+set omits at least one residue class modulo every prime. Under the
+prime-tuples conjecture, such a set admits infinitely many translates
+consisting entirely of primes. Those translates would give
+counterexamples to the second conjecture.
+
+Analytic results establish subadditivity over increasingly broad
+ranges. Udrescu proved in 1975 that for fixed \(\varepsilon>0\) the
+inequality holds eventually for \(\varepsilon a\le b\le a\)
+\cite{Udrescu,Ax19}. Dusart gave an explicit region for
+\(2\le b\le a\le(7/5)b\log b\log\log b\) and obtained an almost-all
+result for pairs \cite{Dus02}. Axler's 2019 preprint gives an explicit criterion on the scale
+\(a/\log^2 a\) and a square-root-scale criterion when
+\(a+b\le10^{20}\) \cite[Theorems~1.3--1.4]{Ax19}.
+In 2022 Alkan extended the almost-all approach to structured subsets of
+primes \cite{Alkan}. In 2026 Chahal, Elma, Fellini, Vatwani, and Vo used errors in the
+prime number theorem to widen the unconditional range and count
+exceptional pairs. Their results under the Riemann hypothesis
+also reach lengths on the scale \(\sqrt a\log^2 a\) \cite{Chahal}.
+
+\subsection{Results of this article}
+Write \(\N=\pi(a+b)-\pi(a)\) and \(\D=\pi(b)-\N\).
+The strict inequality can fail even for \(b=2\). For each prime
+\(p\ge5\), the pair \((p-1,2)\) gives equality. A family containing one
+bad pair per starting point has zero density among pairs and can still
+reach every starting point. We therefore count starting points for
+which at least one length fails, and include equality when testing
+strictness.
+
+\paragraph{Principal and supplementary results}
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item \textbf{Simultaneous strictness.} \(D(a,b)>0\) for every \(2\le b\le a\) on a set of starting points of natural density one. \hyperref[th:density]{\textup{[proof or details]}}
+\item \textbf{Length-two equality.} Every prime \(p\ge5\) gives \(D(p-1,2)=0\), and the length-two count has an exact endpoint formula. \hyperref[eq:b2]{\textup{[proof or details]}}
+\item \textbf{Two-term exceptional count.} \(2X/\log X+2(1-2\log2)X/\log^2X+O(X/\log^3X)\) starting points fail strictness in \((X,2X]\). \hyperref[th:density]{\textup{[proof or details]}}
+\item \textbf{Additional exceptions.} \(O(X/\log^{99}X)\) starting points remain after excluding the length-two equalities. \hyperref[th:density]{\textup{[proof or details]}}
+\item \textbf{Violations of non-strictness.} \(O(X/\log^{100}X)\) starting points admit some \(D(a,b)<0\). \hyperref[th:density]{\textup{[proof or details]}}
+\item \textbf{Bounds using tabulated admissible widths.} The respective exponents improve to \(223\) and \(310\) with Engelsma's data. \hyperref[cor:table]{\textup{[proof or details]}}
+\item \textbf{Variable power lengths.} Quantitative exceptional-set bounds and a positive margin for \(b(a)=\lfloor Ka^\alpha\rfloor\). \hyperref[cor:variable]{\textup{[proof or details]}}
+\item \textbf{Uniform variable-length margin.} For \(\alpha>17/30\), the stated positive margin holds throughout sufficiently large blocks. \hyperref[cor:variable]{\textup{[proof or details]}}
+\item \textbf{Classification through length 500.} Non-strictness always holds, with equality possible exactly at \(b=2,3,4,9,10\). \hyperref[lem:small]{\textup{[proof or details]}}
+\item \textbf{Splitting through length 532.} Strictness for \(501\le b\le530\) and non-strictness at \(b=531,532\). \hyperref[Verification_11_12:finite-splitting-certificate]{\textup{[proof or details]}}
+\item \textbf{Sharp bound at length 20.} \(M(20)=6\) gives \(D(a,20)\ge2\), attained at \(a=27\). \hyperref[sec:admissibility]{\textup{[proof or details]}}
+\item \textbf{Diameter and residue criteria.} Exact equivalences for \(M(b)\) and conditional consequences for prime translates. \hyperref[r9:crt-diameter-and-equality]{\textup{[proof or details]}}
+\item \textbf{Explicit admissible witness.} At \(b=19001\), a set of size \(2171>\pi(19001)\) gives conditional violations under the prime-tuples conjecture. \hyperref[r9:results]{\textup{[proof or details]}}
+\item \textbf{Upper-sieve mean square.} A uniform \(O_\delta(Xh(\log X)^{15})\) bound for the centered sieve sum. \hyperref[lem:mean]{\textup{[proof or details]}}
+\item \textbf{Factorial moments.} \(O_r(Xh^r/\log^rX)\) for every fixed order \(r\ge2\) and \(1\le h\le X\). \hyperref[lem:factorial]{\textup{[proof or details]}}
+\item \textbf{Exact block moments.} First- and second-moment identities for the actual prime counts. \hyperref[r6:unconditional-result]{\textup{[proof or details]}}
+\item \textbf{Short-interval estimates.} Unconditional and RH-dependent variance bounds and conversion from weighted to ordinary counts. \hyperref[r7:prime-powers]{\textup{[proof or details]}}
+\item \textbf{Earlier exceptional-set bounds.} The intermediate estimates and their refinement from finite admissibility. \hyperref[sec:first-exceptional-refinement]{\textup{[proof or details]}}
+\item \textbf{Finite range through \(10^{19}\).} Coefficient \(1.686437\) in \(b\ge1.686437\sqrt a\), with \(b\ge88789\) and \(a+b\le10^{19}\). \hyperref[th:explicit]{\textup{[proof or details]}}
+\item \textbf{Finite range through \(1.101\cdot10^{26}\).} Coefficient \(382.278\) in \(b\ge382.278\sqrt a\), with \(a\ge5\cdot10^{18}\). \hyperref[th:explicit]{\textup{[proof or details]}}
+\item \textbf{Logarithmic finite thresholds.} Coefficients \(0.112583\), \(0.1122672\), and the other certified values at their specified lower endpoints. \hyperref[tab:constants]{\textup{[proof or details]}}
+\item \textbf{Conditional finite comparison.} The coefficient \(1.943\) under the stated prime-counting inputs through \(10^{20}\). \hyperref[r1:a-strict-comparison-on-1019le-aable1020]{\textup{[proof or details]}}
+\end{itemize}
+\paragraph{Explicit analytic criteria}
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item \textbf{\ref{base:1}} \textbf{Rational prime-counting threshold.} Coefficients \(0.0255\) and \(0.024334\) for the first logarithmic threshold.
+\item \textbf{\ref{base:2}} \textbf{Refined rational threshold.} An additional \(\log\log a\)-dependent denominator.
+\item \textbf{\ref{base:3}} \textbf{Logarithmic-integral error criterion.} A sufficient comparison with the combined endpoint errors.
+\item \textbf{\ref{base:4}} \textbf{Reduced lower endpoint.} The denominator \(P\) gives a sufficient criterion down to \(b=n\).
+\item \textbf{\ref{base:5}} \textbf{Third-order Chebyshev threshold.} An explicit criterion using the error coefficient \(0.024334\).
+\item \textbf{\ref{base:6}} \textbf{Fourth-order Chebyshev threshold.} An explicit criterion using the error coefficient \(99.07\).
+\item \textbf{\ref{base:7}} \textbf{One-sided Chebyshev threshold.} An improved denominator by discarding the upper endpoint error.
+\item \textbf{\ref{base:8}} \textbf{Initial square-root criterion.} \(4\sqrt a\) under the stated length floor and finite ceiling.
+\item \textbf{\ref{base:9}} \textbf{Exact-denominator criterion.} \(1.9\sqrt a\) with \(b\ge5393\) and \(a+b\le10^{19}\).
+\item \textbf{\ref{base:10}} \textbf{Improved square-root coefficient.} \(1.833\) on the same domain.
+\item \textbf{\ref{base:11}} \textbf{Adaptive square-root coefficients.} A table of sufficient coefficients indexed by upper bounds on \(a\).
+\item \textbf{\ref{base:12}} \textbf{Three-term prime-counting criterion.} The comparison \(P_a(b)>1.9\sqrt a\).
+\item \textbf{\ref{base:13}} \textbf{Two-sided endpoint refinement.} The weaker comparison \(P_a(b)>1.95\sqrt a-.05\sqrt{a+b}\).
+\item \textbf{\ref{base:14}} \textbf{Pointwise logarithmic-integral comparison.} An explicit sufficient inequality using the two Johnston errors.
+\item \textbf{\ref{base:15}} \textbf{First logarithmic square-root bound.} Coefficient \(0.2\).
+\item \textbf{\ref{base:16}} \textbf{Improved logarithmic coefficient.} Coefficient \(0.194\).
+\item \textbf{\ref{base:17}} \textbf{Split-interval improvement.} Coefficient \(0.13\).
+\item \textbf{\ref{base:18}} \textbf{Further split-interval improvement.} Coefficient \(0.121\).
+\item \textbf{\ref{base:19}} \textbf{Three-term square-root bound.} Coefficient \(1.826\), with \(b\ge88789\) and \(a+b\le10^{19}\).
+\item \textbf{\ref{base:20}} \textbf{Union of finite regions.} A piecewise sufficient threshold combining the smaller and larger ranges.
+\end{itemize}
+\paragraph{Rounding, partial summation, and finite comparisons}
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item \textbf{\ref{base:21}} \textbf{Integer rounding criterion.} A comparison of ceilings for lower and strict upper count bounds.
+\item \textbf{\ref{base:22}} \textbf{Rounded Chebyshev criterion.} A direct finite bound from the Chebyshev increment.
+\item \textbf{\ref{base:23}} \textbf{Prime-spacing criterion.} A sufficient bound from the logarithms of the earliest possible prime positions.
+\item \textbf{\ref{base:24}} \textbf{Closed spacing test.} A finite formula for the spacing correction.
+\item \textbf{\ref{base:25}} \textbf{General Abel-summation criterion.} A sufficient comparison integrating one-sided Chebyshev errors.
+\item \textbf{\ref{base:26}} \textbf{Explicit Abel-summation bound.} The criterion \(L_3(b)>U_*\).
+\item \textbf{\ref{base:27}} \textbf{Algebraic correction to the endpoint bound.} The sufficient condition \(L_3(b)>U_0-R\).
+\item \textbf{\ref{base:28}} \textbf{Integer form of the corrected bound.} A comparison of \(\lceil L_3(b)\rceil\) and \(\lfloor U_0-R\rfloor\).
+\item \textbf{\ref{base:29}} \textbf{Tangent majorization.} A sufficient comparison obtained from the tangent bound for the endpoint error.
+\item \textbf{\ref{base:30}} \textbf{Refined logarithmic coefficient.} The threshold \(0.1201\sqrt a(\log a)^2\).
+\item \textbf{\ref{base:31}} \textbf{Adjustable logarithmic coefficient.} An endpoint test \(J_C(\log A)\ge1/(4\pi)\).
+\item \textbf{\ref{base:32}} \textbf{Uniform square-root coefficient.} The sufficient threshold \(411\sqrt a\) on its finite domain.
+\item \textbf{\ref{base:33}} \textbf{Local logarithmic-integral errors.} A sufficient comparison using the error difference across the interval.
+\item \textbf{\ref{base:34}} \textbf{Conditional power-length criterion.} A local error hypothesis guaranteeing eventual strictness at power lengths.
+\item \textbf{\ref{base:35}} \textbf{Local Chebyshev increment.} A direct sufficient upper bound on the weighted prime increment.
+\item \textbf{\ref{base:36}} \textbf{Finite power reformulation.} A sufficient threshold for exponents at most \(1/2\).
+\item \textbf{\ref{base:37}} \textbf{Limit of the pointwise square-root test.} The stated error model cannot certify sub-square-root powers by that test.
+\item \textbf{\ref{base:38}} \textbf{Extended lower endpoint.} The \(0.121\sqrt a(\log a)^2\) criterion from \(a\ge5\cdot10^{18}\).
+\item \textbf{\ref{base:39}} \textbf{Improved uniform square-root coefficient.} The threshold \(401\sqrt a\) on that finite domain.
+\item \textbf{\ref{base:40}} \textbf{Combined finite coverage.} A single piecewise criterion joining the available sufficient regions.
+\end{itemize}
+\paragraph{Arithmetic and sieve certificates}
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item \textbf{\ref{base:41}} \textbf{Binomial criterion.} An upper bound on the weighted prime count from divisibility of a binomial coefficient.
+\item \textbf{\ref{base:42}} \textbf{Removal of small prime factors.} Subtracting the logarithmic contribution of known small divisors.
+\item \textbf{\ref{base:43}} \textbf{Auxiliary intervals.} Subtracting contributions from disjoint prime intervals.
+\item \textbf{\ref{base:44}} \textbf{Combined removal.} Using both the small factors and the auxiliary intervals.
+\item \textbf{\ref{base:45}} \textbf{Analytic auxiliary bounds.} A criterion from explicit estimates at the auxiliary endpoints.
+\item \textbf{\ref{base:46}} \textbf{Exact M\"obius sieve.} A finite inclusion--exclusion certificate for strictness.
+\item \textbf{\ref{base:47}} \textbf{Euler-product bound.} An explicit approximation with a finite remainder.
+\item \textbf{\ref{base:48}} \textbf{Bonferroni truncation.} An upper bound from even-order inclusion--exclusion.
+\item \textbf{\ref{base:49}} \textbf{Periodic sieve.} A whole-period count plus a maximum over the residual interval.
+\item \textbf{\ref{base:50}} \textbf{Combined integer bound.} A minimum of the binomial and exact sieve upper bounds.
+\item \textbf{\ref{base:51}} \textbf{Weighted sieve.} A sufficient comparison from an arbitrary quadratic sieve weight.
+\item \textbf{\ref{base:52}} \textbf{Optimal Selberg weights.} The minimum \(1/G\) and the optimizing weights.
+\item \textbf{\ref{base:53}} \textbf{Bounded optimal weights.} The coefficient bound and its explicit remainder estimate.
+\item \textbf{\ref{base:54}} \textbf{Matrix criterion.} An interval-dependent minimum, including the singular cases.
+\item \textbf{\ref{base:55}} \textbf{Synthesis of upper bounds.} A sufficient comparison using the smallest verified upper bound.
+\end{itemize}
+\paragraph{Explicit families, densities, and margins}
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item \textbf{\ref{base:56}} \textbf{Full primorial multiples.} The quantitative strict margin \(\pi(b)-1\).
+\item \textbf{\ref{base:57}} \textbf{Prime-free intervals.} A congruence class with \(N(a,b)=0\).
+\item \textbf{\ref{base:58}} \textbf{Reduced primorial multiples.} The quantitative strict margin \(\pi(\sqrt b)-1\).
+\item \textbf{\ref{base:59}} \textbf{Residue-class criterion.} A computable lower bound for \(D(a,b)\).
+\item \textbf{\ref{base:60}} \textbf{Logarithmic-length family.} Strictness for an infinite family with \(b\sim\log^2a\) and a normalized positive margin.
+\item \textbf{\ref{base:61}} \textbf{Density from residue classes.} An explicit lower density for successful starts at fixed length.
+\item \textbf{\ref{base:62}} \textbf{First-moment bound.} An explicit exceptional-count estimate and density one for fixed length.
+\item \textbf{\ref{base:63}} \textbf{Subpower lengths.} A vanishing exceptional proportion.
+\item \textbf{\ref{base:64}} \textbf{Fixed power lengths.} A lower limiting success proportion of at least \(1-\alpha\).
+\item \textbf{\ref{base:65}} \textbf{Quantitative block margin.} A lower bound on the fraction of starts exceeding a prescribed relative margin.
+\end{itemize}
+
+\section{Admissible configurations and short lengths}\label{sec:admissibility}
+The exhaustive search and finite splitting certificates are detailed in Appendix~\ref{app:admissibility-detail}.
+For a positive integer \(b\), let \(M(b)\) be the maximum size of
+an admissible subset of \(\{1,\ldots,b\}\), where admissibility means
+that for each prime there is an omitted residue class. This is the
+quantity \(\rho^*(b)\) of Hensley and Richards \cite{HR}.
+When \(a\ge b\), every prime in \((a,a+b]\) exceeds \(b\).
+The set of its offsets omits the class \(-a\) modulo every prime
+at most \(b\), while primes larger than \(b\) have too many classes
+to be covered. Hence \(N(a,b)\le M(b)\).
+
+\begin{lemma}\label{lem:small}
+For \(2\le b\le500\), \(M(b)\le\pi(b)\), with equality precisely at
+\(b=2,3,4,9,10\). For \(a\ge b\), every equality \(D(a,b)=0\) at
+one of these lengths also gives \(D(a,2)=0\).
+\end{lemma}
+\begin{proof}
+The exhaustive search in \texttt{code/check\_admissible.py} processes
+primes in increasing order using bitsets for the active offsets.
+If the current prime has a class disjoint from the active set, one
+can leave the set unchanged. Any alternative continuation with
+extra deletions is a subset of this branch. Otherwise the search
+tries eliminating each possible class. Once the current prime
+exceeds the number of active offsets, the remaining primes impose
+no condition. A branch with at most the size of the best incumbent
+can be pruned. These rules retain at least one maximal solution.
+The resulting counts for \(\pi(b)-M(b)=0,1,\ldots,6\) are respectively
+\(5,38,92,160,154,46,4\). There are no negative values, and the
+zero cases are the five listed lengths. The program also verifies
+all subsets directly for \(b\le16\). An independent C++ implementation enumerates the translates of a wheel modulo 210 first
+and independently reproduces the same gap counts.
+
+For \(b=3,4\) a tie requires an odd prime pair at distance two,
+whose smaller prime is among \(a+1,a+2\). At \(b=9\) the only
+admissible four-point subset is \(\{1,3,7,9\}\). At \(b=10\)
+its translate by one is also possible. To see this, first impose
+parity. Four consecutive offsets of the same parity cover all
+classes modulo three. Among five offsets of that parity, only
+deleting the middle one leaves a class modulo three unoccupied.
+Primes exceeding four impose no additional condition. In all
+these cases the smallest prime in the tie lies in \((a,a+2]\).
+\end{proof}
+
+For \(501\le b\le532\), split the offsets into a block of length
+500 and a block of length \(b-500\). Every subset of an admissible
+set is admissible, and translation preserves admissibility, so
+\[
+ M(b)\le M(500)+M(b-500)=90+M(b-500),
+\]
+with \(M(1)=1\). The certified table gives bounds strictly below
+\(\pi(b)\) for \(501\le b\le530\), and at most \(\pi(b)\) for
+\(b=531,532\). The complete comparisons are in
+\texttt{split\_bounds\_501\_532.csv} in the supplementary code directory. In particular,
+\(D(a,b)>0\) throughout \(501\le b\le530\), and \(D(a,b)\ge0\)
+at \(b=531,532\), uniformly for integers \(a\ge b\).
+
+The search gives \(M(20)=6\), so \(D(a,20)\ge2\) for every
+\(a\ge20\). At \(a=27\), the six primes in the interval attain
+this bound. More generally, if \(H(k)\) is the least diameter
+of an admissible \(k\)-tuple, then \(M(b)\ge k\) if and only if
+\(H(k)\le b-1\). Equivalently, one can leave at least \(k\) offsets
+by omitting one class modulo every prime at most \(k\).
+The Chinese remainder theorem realizes this collection of omitted
+classes in the usual primorial sieve. Thus the two values
+\(k=\pi(b)\) and \(k=\pi(b)+1\) distinguish the admissibility
+obstructions to strictness and to non-strictness. Converting
+an admissible pattern into infinitely many prime translates
+requires the prime-tuples conjecture.
+
+\section{Moments and exceptional starting points}\label{sec:moments}
+Appendix~\ref{app:density-detail} develops the exact moment identities and records the short-interval estimates used here.
+\subsection{A mean square for an upper sieve}
+
+We first record the quadratic sieve identity used below.
+Take a finite set of primes with forbidden fractions
+\(0<g(p)<1\), extend \(g\) multiplicatively to their squarefree
+products, and put
+\[
+ f(r)=\prod_{p\mid r}\frac{g(p)}{1-g(p)},\qquad
+ G=\sum_{r\in\mathcal D} f(r),
+\]
+where \(\mathcal D\) consists of these products up to \(R\).
+The minimum of \(\sum_{d,e\in\mathcal D}\lambda_d\lambda_e g([d,e])\)
+subject to \(\lambda_1=1\) is \(1/G\).
+Indeed, \(g([d,e])=g(d)g(e)/g((d,e))\) and
+\(1/g(k)=\sum_{r\mid k}1/f(r)\). With
+\(y_r=\sum_{r\mid d}\lambda_dg(d)\) the quadratic form becomes
+\(\sum y_r^2/f(r)\), and the constraint is \(\sum\mu(r)y_r=1\).
+Cauchy--Schwarz gives the minimum and the equality choice
+\(y_r=\mu(r)f(r)/G\). Inverting gives
+\[
+ \lambda_d=\frac{\mu(d)}G
+   \prod_{p\mid d}(1-g(p))^{-1}
+   \sum_{\substack{m\in\mathcal D\\m\le R/d,\ (m,d)=1}} f(m).
+\]
+The prefactor product equals \(\sum_{k\mid d}f(k)\). Multiplying
+out the two sums gives distinct terms \(f(km)\) from \(G\), so
+\(|\lambda_d|\le1\).
+
+\begin{lemma}\label{lem:mean}
+Fix \(0<\delta<1/4\) and take \(R=\lfloor X^\delta\rfloor\).
+There is a nonnegative function \(W(n)\) with \(W(p)=1\) for primes
+\(p>R\), and a number \(G\sim\delta\log X\), such that for every
+positive integer \(h\)
+\[
+ \sum_{X<a\le2X}\left|\sum_{j=1}^h W(a+j)-h/G\right|^2
+ \ll_\delta Xh(\log X)^{15}.
+\]
+\end{lemma}
+\begin{proof}
+Use all primes at most \(R\) with \(g(p)=1/p\), and set
+\(W(n)=(\sum_{d\mid n}\lambda_d)^2\), the sum being restricted
+to \(\mathcal D\). Here \(G=\sum_{r\le R}\mu^2(r)/\varphi(r)\).
+To see \(G\sim\log R\), write \(n\mu^2(n)/\varphi(n)=1*k(n)\)
+as a Dirichlet convolution. The nonzero local coefficients of
+\(k\) are \(k(p)=1/(p-1)\) and \(k(p^2)=-p/(p-1)\).
+The series \(\sum |k(n)|/n\) converges, and
+\(\sum k(n)/n=1\) by cancellation in each Euler factor.
+The convolution and the harmonic sum give \(G/\log R\to1\)
+by dominated convergence.
+
+For \(L=R^2\), expand \(W(n)=\sum_{m\le L}\rho_m\mathbf1_{m\mid n}\).
+One has \(|\rho_m|\le3^{\omega(m)}\) on squarefree \(m\), and zero
+elsewhere. Writing \(e(t)=\e^{2\pi it}\), the zero frequency of this
+expansion is \(1/G\), and the coefficient of a reduced nonzero
+frequency \(r/q\) is \(A_q=\sum_{q\mid m\le L}\rho_m/m\).
+The inequality \(3^{\omega(n)}\le\tau_3(n)\), where \(\tau_j\)
+counts ordered \(j\)-factor products, gives
+\[
+ |A_q|\le \frac{3^{\omega(q)}}q(1+\log L)^3.
+\]
+After summing \(h\) consecutive terms, the coefficient is
+\(A_q B_h(r/q)\), where \(B_h(t)=\sum_{j=1}^h e(jt)\).
+Orthogonality gives
+\(\sum_{r=1}^{q-1}|B_h(r/q)|^2=s(q-s)\le hq\) for
+\(s=h\bmod q\). Since \(9^{\omega(q)}\le\tau_9(q)\), the sum of
+the squares of all the coefficients is at most
+\(h(1+\log L)^{15}\).
+Distinct reduced frequencies are separated on the circle by
+\(L^{-2}\). The geometric sum at a difference \(t\) over the
+block has magnitude at most \(1/(2\|t\|)\). Summing this bound
+in either direction from each frequency gives row sums
+\(O(L^2\log(2L))\). Using \(2|cd|\le|c|^2+|d|^2\) for off-diagonal
+terms yields the bound
+\((X+O(L^2\log(2L)))h(1+\log L)^{15}\).
+The claimed inequality follows from \(4\delta<1\).
+\end{proof}
+
+\subsection{A fixed-order factorial moment}
+\begin{lemma}\label{lem:factorial}
+For fixed \(r\ge2\), uniformly for integers \(1\le h\le X\),
+\[
+ \sum_{X<a\le2X}\binom{N(a,h)}r\ll_r \frac{Xh^r}{\log^r X}.
+\]
+\end{lemma}
+\begin{proof}
+For offsets \(0=d_0<d_1<\cdots<d_{r-1}<h\), put
+\(J=\prod_{i<j}(d_j-d_i)\). Count prime translates with base
+\(n\in(X,3X]\). Take \(R=\lfloor X^{1/10}\rfloor\),
+\(y=R^{1/(10r)}\), and sieve with primes \(r<p\le y\) not dividing
+\(J\). Each such prime forbids exactly \(r\) classes. The selected
+weights above, with \(g(p)=r/p\), majorize the prime translates
+by the square of the divisor-weight sum applied to
+\(\prod_i(n+d_i)\). Let \(Q(n)=\prod_i(n+d_i)\). The number of prime translates
+is at most the sum of \(\bigl(\sum_{d\mid Q(n)}\lambda_d\bigr)^2\)
+over \(X<n\le3X\), with \(d\) restricted to \(\mathcal D\).
+For \(k=[d,e]\), the Chinese remainder theorem counts the
+\(n\) with \(k\mid Q(n)\) as \(2Xg(k)+O(r^{\omega(k)})\).
+Here \(r^{\omega(k)}\le k\), and there are at most \(R^2\) pairs
+of weights with \(k\le R^2\) and \(|\lambda_d\lambda_e|\le1\).
+Thus the weighted sum is \(2X/G+O(R^4)\) by the sieve minimum
+identity. This gives an upper bound for the prime translates.
+
+For a lower bound on \(G\), select the sieving primes independently
+with probabilities \(r/p\). The probability of their product \(m\)
+is \(f(m)/Z\), where \(Z\) is the untruncated Euler product with
+local factors \((1-r/p)^{-1}\). The expected \(\log m\) is at most
+\(2r\log y\) for large \(X\) by the prime number theorem and
+partial summation. Markov's inequality gives \(G\ge Z/2\).
+Using \((1-r/p)\le(1-1/p)^r\) and the harmonic sum,
+\[
+ G\gg_r (\log X)^r \left(\frac{\varphi(r!J)}{r!J}\right)^r .
+\]
+This bounds the translate count by
+\(O_r(X(r!J/\varphi(r!J))^r/\log^r X)\), absorbing \(R^4\).
+An upper-bound sieve of this type also appears in the treatment
+of moments by Gallagher \cite[Eq.~(4)]{Gallagher}.
+
+For each fixed \(s>0\), the mean of \((n/\varphi(n))^s\) is bounded.
+Indeed this function equals \(\sum_{d\mid n}v(d)\), with \(v\)
+supported on squarefree numbers, multiplicative and satisfying
+\(v(p)=(1-1/p)^{-s}-1=O_s(1/p)\), so \(\sum v(d)/d<\infty\).
+The factor \((r!J/\varphi(r!J))^r\) is bounded by a constant
+depending on \(r\) times the product of
+\(((d_j-d_i)/\varphi(d_j-d_i))^r\) over the pairs.
+H\"older's inequality with exponent \(\binom r2\), together with
+the bounded means just proved, shows that the sum of the factor
+over offsets is \(O_r(h^{r-1})\). For any one pair, each fixed
+difference occurs in at most \(O_r(h^{r-2})\) offset vectors.
+Finally, a prime tuple with these offsets is counted in at most
+\(h\) windows. This proves the stated moment bound.
+\end{proof}
+
+\subsection{Simultaneous strictness and its exceptional set}
+For integer \(X\ge2\), let \(u_X=\log X\) and define
+\begin{align*}
+E_{\rm all}(X)&=\#\{X<a\le2X:\exists\,2\le b\le a,\ D(a,b)\le0\},\\
+E_2(X)&=\#\{X<a\le2X:D(a,2)=0\},\\
+V(X)&=\#\{X<a\le2X:\exists\,2\le b\le a,\ D(a,b)<0\}.
+\end{align*}
+The starting points and lengths are integers.
+For \(a\ge2\) at most one of \(a+1,a+2\) is prime, so \(E_2\)
+counts all failures of strictness at length two.
+
+\begin{theorem}\label{th:density}
+As integer \(X\to\infty\),
+\begin{align}
+ E_{\rm all}(X)
+ &=\frac{2X}{u_X}+\frac{2(1-2\log2)X}{u_X^2}
+   +O(X/u_X^3),\\
+ 0\le E_{\rm all}(X)-E_2(X)
+ &\ll X/u_X^{99}.\label{eq:residual}
+\end{align}
+Moreover, \(V(X)=O(X/u_X^{100})\).
+\end{theorem}
+
+In particular, the starting points for which \(D(a,b)>0\)
+for every \(2\le b\le a\) have natural density one.
+The two estimates below have different computational inputs.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Computational input & \(E_{\rm all}(X)-E_2(X)\) & \(V(X)\) \\
+\midrule
+Included search and splitting bound & \(O(X/u_X^{99})\) & \(O(X/u_X^{100})\) \\
+Engelsma's minimal-width table & \(O(X/u_X^{223})\) & \(O(X/u_X^{310})\) \\
+\bottomrule
+\end{tabular}
+\caption{Exceptional starting-point counts in Theorem~\ref{th:density}
+and Corollary~\ref{cor:table}. Both also use the analytic estimates
+in Section~\ref{sec:moments}.}
+\label{tab:count-dependencies}
+\end{table}
+
+\subsection{Proof of Theorem~\ref{th:density}}\label{sec:proof-density}
+For an integer \(l\le b\le h\), any \(D(a,b)\le0\) implies
+\(N(a,h)\ge\pi(l)\). This follows from monotonicity in the length.
+If \(D(a,b)<0\), the required count is at least \(\pi(l)+1\).
+Write \(u=\log X\), and let \(r=99\) for \(D\le0\) and
+\(r=100\) for \(D<0\). We count weak failures outside the five
+lengths in Lemma~\ref{lem:small}; their contribution to
+\(E_{\rm all}(X)-E_2(X)\) is zero. For strict violations no length
+through 532 contributes.
+
+\paragraph{Fixed lengths up to 540.}
+The remaining lengths in this band start at 531 for weak failures
+and at 533 for strict violations. Since \(\pi(531)=\pi(533)=99\),
+either event implies \(N(a,540)\ge r\). The fixed-order moment
+with \(h=540\) bounds the number of such points by \(O(X/u^r)\).
+
+\paragraph{Lengths from 541 to \(\lfloor u^{r+18}\rfloor\).}
+Put \(H=\lfloor u^{r+18}\rfloor\). For large \(X\), begin at
+\(l=541\), take \(h=\min(2l,H)\), and start the next cell at
+\(h\), stopping at \(H\). Since \(\pi(541)=100\), use moment order
+\(k=r+1\) here. The requisite count \(m_l\) is \(\pi(l)\) for weak
+failures and \(\pi(l)+1\) for strict violations. Then \(m_l\ge k\)
+and \(\binom{m_l}{k}\gg_k(l/\log(2l))^k\) by the prime number
+theorem, with the constant reduced to handle the finite initial
+range. With \(h\le2l\) and \(h\le X\), the factorial moment bounds
+the count per cell by \(O_k(X\log^k(2l)/u^k)\). There are
+\(O_r(\log u)\) cells and \(\log(2l)=O_r(\log u)\), so the
+total is \(O_r(X(\log u)^{r+2}/u^{r+1})=o(X/u^r)\).
+
+\paragraph{Lengths from \(H\) to \(\lfloor X^{1/5}\rfloor\).}
+For this range and the next, let the upper endpoint of a cell
+starting at \(l\) be \(h=\min(\lceil1.04l\rceil,B)\), where \(B\)
+is the integer upper endpoint of the range. Start the next cell
+at \(h\) and stop at \(B\). For large \(X\), \(h/l\le1.05\);
+except in the last cell the length endpoints grow geometrically.
+Apply Lemma~\ref{lem:mean} with \(\delta=9/40\).
+For a cell in the present range, uniformly as \(X\to\infty\),
+\[
+ \pi(l)-h/G\ge(5-1.05\cdot40/9-o(1))l/u\gg l/u.
+\]
+The sum of the weights majorizes \(N(a,h)\) since all primes in
+the block exceed \(R\). The mean square bounds the exceptional
+count in the cell by \(O(Xu^{17}/l)\). Summing over the endpoints
+gives \(O(Xu^{17}/H)=O(X/u^{r+1})\).
+
+\paragraph{Lengths from \(\lfloor X^{1/5}\rfloor\) to \(\lfloor X^{3/5}\rfloor\).}
+The upper endpoints fall in the range of Corollary~1.4 of
+Guth and Maynard \cite{GM}, with a fixed positive exponent slack.
+Apart from \(O(X\exp[-u^{1/4}])\) points per cell,
+\(N(a,h)=h/\log a+O(h\exp[-u^{1/4}])\).
+For large \(X\), this is less than \(\pi(l)\), since
+\(h/l\le1.05\) and \(\pi(l)\ge(5/3-o(1))l/u\).
+Summing over \(O(u)\) cells gives an error
+\(O(Xu\exp[-u^{1/4}])\), smaller than \(X/u^A\) for any fixed \(A\).
+
+\paragraph{Lengths from \(\lfloor X^{3/5}\rfloor\) to \(a\).}
+Divide \((a,a+b]\) into full intervals of length
+\(h=\lfloor X^{7/12}\rfloor\) and a remainder of length less than \(h\).
+Every initial point \(t\) lies in \([X,4X]\) and
+\(17/30<7/12<0.99\), so Corollary~1.3 of \cite{GM} applies uniformly
+to the full intervals. Replacing \(h/\log t\) by
+\(\int_t^{t+h}ds/\log s\) costs \(O(h^2/(Xu^2))\) per full
+interval. The remainder costs \(O(h)\). Hence
+\[
+ N(a,b)=\int_a^{a+b}\frac{dt}{\log t}
+ +O\bigl(b\exp[-u^{1/4}]+bh/(Xu^2)+h\bigr).
+\]
+The error is uniformly \(o(b/u^2)\) because \(h/b\ll X^{-1/60}\).
+The integral is at most \(b/\log b\), since \(b\le a\), while
+\(\pi(b)>b/\log b+b/\log^2 b\) for large \(b\) by \cite{Dus18}.
+Thus \(D(a,b)>0\) throughout this last range, including \(b=a\).
+
+Consecutive ranges share their boundary endpoints. Together with
+the finite admissibility bounds, they cover all eligible lengths.
+The counts above and Lemma~\ref{lem:small} prove the residual
+bound \eqref{eq:residual} and the assertion about \(D<0\).
+At \(b=2\), at most one of \(a+1,a+2\) is prime for \(a\ge2\).
+Consequently, for integer \(X\ge2\),
+\begin{equation}\label{eq:b2}
+ E_2(X)=\pi(2X+1)-\pi(X+1)+\pi(2X+2)-\pi(X+2).
+\end{equation}
+The shifts in \eqref{eq:b2} change the unshifted prime count by
+\(O(1)\). By the prime number theorem with the error bound in
+\cite[Eq.~(5.1)]{JY}, the unshifted count equals
+\(\int_X^{2X}dt/\log t+O(X/u^3)\). Substitute \(t=Xz\).
+Uniformly for \(1\le z\le2\),
+\[
+ \frac1{u+\log z}=\frac1u-\frac{\log z}{u^2}+O(u^{-3}).
+\]
+Since \(\int_1^2\log z\,dz=2\log2-1\), this gives
+\[
+ E_2(X)=\frac{2X}{u}+\frac{2(1-2\log2)X}{u^2}+O(X/u^3).
+\]
+Add the previously proved bound on \(E_{\rm all}-E_2\).
+For natural density, fix \(J\ge1\) and sum over the \(J\) dyadic
+blocks nearest \(X\). Rounding endpoints costs \(O(J)\) points.
+These blocks contribute \(o(X)\) for fixed \(J\); the initial
+segment has at most \(2^{-J}X+O(1)\) points. Take the upper
+limit as \(X\to\infty\), then let \(J\to\infty\).
+
+\begin{corollary}\label{cor:variable}
+Fix \(K>0\) and \(0<\alpha<1\), and let
+\(b(a)=\lfloor Ka^\alpha\rfloor\).
+For \(0<\alpha<1/4\) and any fixed \(0<\eta<1-4\alpha\),
+the inequality \(D(a,b(a))\ge\eta\pi(b(a))\) fails on at most
+\(O_{K,\alpha,\eta}(X^{1-\alpha}(\log X)^{17})\) points in the block.
+For \(2/15<\alpha<1\), it holds with any fixed \(0<\eta<1-\alpha\)
+apart from \(O_{K,\alpha,\eta}(X\exp[-(\log X)^{1/4}])\) points.
+For \(\alpha>17/30\), it holds throughout the block for large \(X\).
+\end{corollary}
+\begin{proof}
+The range of \(b(a)\) in the block is contained in
+\([c_1X^\alpha,c_2X^\alpha]\) for constants \(c_1,c_2>0\).
+Cover it by a fixed number of cells \([l,h]\) with ratio approaching
+a chosen fixed \(q>1\) as \(X\) grows. A failure of the margin
+implies \(N(a,h)>(1-\eta)\pi(l)\).
+Uniformly over the cells, \(\pi(l)=(1+o(1))l/(\alpha\log X)\).
+For the first assertion choose \(\delta<1/4\) and \(q>1\) with
+\(q/\delta<(1-\eta)/\alpha\). Writing \(u=\log X\), the failure
+threshold exceeds the sieve center \(h/G\) by at least
+\[
+ \left(\frac{1-\eta}{\alpha}-\frac q\delta-o(1)\right)\frac l u
+ \gg \frac l u.
+\]
+Every prime counted by \(N\) exceeds the sieve level, so a
+failure forces the sum of the sieve weights above the same
+threshold. Dividing the bound \(O(Xhu^{15})\) in
+Lemma~\ref{lem:mean} by the squared gap gives \(O(Xhu^{17}/l^2)\).
+Since \(h\asymp l\asymp X^\alpha\), summing over the fixed
+number of cells gives the first assertion.
+
+For \(2/15<\alpha\le17/30\), take \(1<q<(1-\eta)/\alpha\) and
+fix a positive exponent slack smaller than \(\alpha-2/15\).
+For each upper endpoint \(h\), Corollary~1.4 of \cite{GM} gives
+\(N(a,h)=h/\log a+O(h\exp(-u^{1/4}))\) outside
+\(O(X\exp(-u^{1/4}))\) points. Outside the union of these sets
+the count is at most \((q+o(1))l/u<(1-\eta)\pi(l)\).
+The number of cells is bounded independently of \(X\).
+
+For \(17/30<\alpha<0.99\), Corollary~1.3 of \cite{GM} applies
+uniformly at \(b=b(a)\) by fixed positive exponent slack.
+For \(\alpha\ge0.99\), the subdivision into intervals of
+length \(\lfloor X^{7/12}\rfloor\) in
+Section~\ref{sec:proof-density} gives \(N(a,b(a))\sim b(a)/u\)
+uniformly. In both cases \(\pi(b(a))\sim b(a)/(\alpha u)\),
+so \(D(a,b(a))/\pi(b(a))=1-\alpha+o(1)\) uniformly.
+\end{proof}
+
+\begin{corollary}[Using tabulated minimal widths]\label{cor:table}
+Using the exact minimal widths reported by Engelsma
+\cite[Table~5, p.~29]{Engelsma}, one has
+\[
+ E_{\rm all}(X)-E_2(X)\ll X/(\log X)^{223}.
+\]
+Moreover, \(V(X)=O(X/(\log X)^{310})\).
+\end{corollary}
+\begin{proof}
+Let \(w_k=H(k)+1\) be the shortest integer interval length
+for an admissible \(k\)-tuple. Then \(M(b)=\max\{k:w_k\le b\}\).
+The first 305 entries of the table suffice for \(b\le2046\),
+since \(w_{305}=2047\). Goldston, Pintz, and Y{\i}ld{\i}r{\i}m
+\cite[\S3]{GPY} report exhaustive computation of these widths.
+Use the independent values of Lemma~\ref{lem:small} for \(b\le500\).
+Inverting the tabulated widths gives \(M(b)\le\pi(b)\) for
+\(501\le b\le2046\), with equality only at \(1417\le b\le1422\).
+The checks are reproduced by \nolinkurl{code/compare_widths.py}
+using the bundled input \nolinkurl{code/engelsma_widths.csv}.
+The README gives the input provenance, the correction at \(k=35\),
+and the checksum.
+
+For weak failures outside \(E_2\), the fixed lengths 1417--1422
+require at least \(\pi(1417)=223\) primes in the interval of length
+1422. Their contribution is \(O(X/u^{223})\) by
+Lemma~\ref{lem:factorial}. For \(l\ge1423\), use order 224 in the
+polylogarithmic range, since \(\pi(1423)=224\).
+For strict failures, no \(b\le2046\) contributes. The fixed
+lengths 2047--2052 require at least \(\pi(2047)+1=310\)
+primes in the interval of length 2052. For \(l\ge2053\),
+use order 311, since \(\pi(2053)=310\).
+The cell sums for order \(r+1\) are \(o(X/u^r)\) exactly as in
+Theorem~\ref{th:density}, with \(r=223\) and \(310\),
+respectively. The other three length ranges use the same bounds
+with \(H=\lfloor u^{r+18}\rfloor\).
+\end{proof}
+
+\section{Explicit finite regions}\label{sec:finite}
+\begin{theorem}\label{th:explicit}
+Let \(a\ge b\ge2\) be integers and put \(u=\log a\).
+\begin{enumerate}
+\item If \(b\ge88789\), \(a+b\le10^{19}\) and
+      \(b\ge1.686437\sqrt a\), then \(D(a,b)>0\).
+\item If \(a\ge5\cdot10^{18}\) and \(a+b\le1.101\cdot10^{26}\), then
+      each of \(b\ge382.278\sqrt a\) and
+      \(b\ge0.112583\sqrt a\,u^2\) suffices for \(D(a,b)>0\).
+      When \(a\ge10^{19}\), the logarithmic coefficient can be reduced
+      to \(0.1122672\). Table~\ref{tab:constants} gives further coefficients.
+\end{enumerate}
+\end{theorem}
+
+The proof of part 1 uses the asymmetric Chebyshev bounds of B\"uthe
+\cite{Buthe}. Part 2 keeps the negative lower-order term in Johnston's
+estimate for \(\psi\) \cite[Eq.~(3.21)]{Johnston}.
+Both finite criteria use \(a\ge b\ge2\) and give strictness at
+the threshold. The other hypotheses in each part apply independently.
+
+\subsection{Shared analytic inputs}
+In this section let \(u=\log a\), \(v=\log b\), and \(s=a+b\). Define
+\[
+ L_m(x)=x\sum_{j=0}^{m-1}\frac{j!}{\log^{j+1}x},\qquad
+ S_m(u,v)=\sum_{j=0}^{m-1}\frac{j!u}{v^{j+1}},\qquad
+ P_m(a,b)=uL_m(b)-b.
+\]
+The scripts \texttt{code/check\_small\_range.py} and
+\texttt{code/check\_large\_range.py} verify the numerical
+inequalities below with rational interval endpoints.
+In both ranges we use B\"uthe's bound
+\begin{equation}\label{eq:butheli}
+ \pi(x)\ge\li(x)-\frac{\sqrt x}{\log x}g(\log x),\qquad
+ g(v)=1.95+3.9/v+19.5/v^2 \quad(2\le x\le10^{19})
+\end{equation}
+from \cite[Theorem~2, Eq.~(1.9)]{Buthe}.
+Axler gives \(\li(565)>L_6(565)\) in \cite[Eq.~(5.4), arXiv v4]{Ax24}.
+Since \((\li-L_8)'(x)=8!/\log^9x\), integration on \([x/2,x]\)
+and \(\log565>6\) show that for \(x/2\ge565\) and \(\log x\le V\),
+\begin{equation}\label{eq:li8}
+ \li(x)-L_8(x)>
+ -565\left(\frac{720}{6^7}+\frac{5040}{6^8}\right)+\frac{8!x}{2V^9}.
+\end{equation}
+The right-hand side is positive both for \(x>3.8\cdot10^9, V=23\)
+and for \(x>4\cdot10^{11}, V=37\).
+
+\subsection{The range up to \texorpdfstring{\(10^{19}\)}{10 to the power 19}}
+B\"uthe \cite[Theorem~2, Eqs.~(1.6)--(1.7)]{Buthe} gives
+\(uN(a,b)\le\vartheta(s)-\vartheta(a)\le b+1.9\sqrt a\) when
+\(b\ge88789\) and \(s\le10^{19}\). Dusart \cite[p.~241]{Dus18}
+gives \(\pi(b)>L_3(b)\) on this range. Write \(b_0=k\sqrt a\),
+\(c=\log k\) and \(w=u/2+c\). Then
+\begin{equation}\label{eq:expansion}
+ \frac{P_m(a,k\sqrt a)}{k\sqrt a}
+ =1+2\sum_{j=1}^{m-1}\frac{(j-1)!(j-c)}{w^j}
+ -\frac{2c(m-1)!}{w^m}.
+\end{equation}
+For \(k=1.826\), \(m=3\), the expression decreases in \(u\):
+the negative derivative of the penultimate power dominates
+the positive derivative of the last when \(w>3c/(2-c)\),
+and the other derivative is negative. At \(u=19\log10\),
+\(P_3(a,b_0)/\sqrt a>1.9003637\). At \(b=a\), this ratio is
+\(\sqrt a(1/u+2/u^2)>1.9\) since \(\sqrt a/u\) increases and
+already exceeds \(1.9\) at 88789. Finally,
+\(\partial_b^2P_3=(u/b)(-1/v^2+24/v^5)<0\) on \([b_0,a]\).
+These comparisons give a sufficient condition
+\(b\ge1.826\sqrt a\). The real endpoints are used to evaluate
+\(P_3\), and Dusart's bound is applied at the actual integer \(b\).
+
+Now take \(K=1.686437\), \(A=5.12\cdot10^{18}\), and suppose that
+\(K\sqrt a\le b<1.826\sqrt a\). As \(\psi-\vartheta\) is
+nondecreasing, \(uN(a,b)\le\psi(s)-\psi(a)\). If
+\(a-\psi(a)\le C\sqrt a\) and \(s-\psi(s)\ge-B\sqrt s\), then
+\begin{equation}\label{eq:shortpsi}
+ uN(a,b)\le b+C\sqrt a+B\sqrt s
+ \le b+(C+B+B/\sqrt a)\sqrt a ,
+\end{equation}
+using \(b<2\sqrt a\).
+If \(a<10^{10}\), B\"uthe's Eq.~(6.2) permits \(C=.81,B=.80\)
+since \(s<5\cdot10^{10}\). Otherwise use Table~1 of \cite{Buthe}.
+If \(x_i\le a<x_{i+1}\) for consecutive starts, then \(a\)
+is covered by row \(i\) and \(s\) by that row or the next,
+because the starts have ratios in \([1.5,2]\), the intervals
+extend to \(2x_i\), and \(s<x_{i+1}+2\sqrt{x_{i+1}}<1.5x_{i+1}\).
+At the last crossing use \(s\le10^{19}<2A\).
+For \(10^{10}\le a<A\), \(B/\sqrt a\le0.94/10^5\).
+For \(a\ge A\), \(B/\sqrt a\le0.83/\sqrt A<10^{-9}\).
+For \(a<10^{10}\), the two constants from Eq.~(6.2) give
+\(C+B+B/\sqrt a\le1.61+.80/\sqrt{88789}<1.613\).
+The adjacent-row maximum of \(C_i+\max(B_i,B_{i+1})\) is
+\(1.76\), with \(B_i\le.94\). If \(a\ge A\), the final row
+gives \(C=.94,B=.83\) at both ends. As checked by the
+transcribed table in the script, the normalized error in
+\eqref{eq:shortpsi} is less than \(1.761\) for \(a<A\) and less
+than \(1.770000001\) for \(a\ge A\).
+
+In \eqref{eq:expansion} with \(k=K\) and \(m=3,8\), the
+expression decreases with \(u\) since \(0<c<.6\), \(w>5\),
+and \(w>mc/(m-1-c)\). For fixed \(a\),
+\(P_m(a,b)-\lambda ub/v\) increases with \(b\) on the
+interval under consideration, with \(m=3\) everywhere and
+\(m=8\) for \(a\ge A\). In fact the derivative exceeds
+\((1-\lambda)(u/v)(1-1/v)-1>0\) for \(0\le\lambda<.01\),
+because \(u/v>5/3\), \(v>5\), and the remaining terms are
+nonnegative since \(v>m\) in the respective ranges.
+For \(a<A\) use \(m=3\), \(\lambda=0\), and Dusart's bound.
+At \(a=A,b=K\sqrt A\), the normalized lower bound exceeds
+\(1.7693\). For \(a\ge A\), one has
+\(b\ge K\sqrt A>3.8\cdot10^9\), \(\sqrt{K\sqrt A}>61770\),
+and \(22.06<v<23\).
+Equations \eqref{eq:butheli}--\eqref{eq:li8} give
+\(u\pi(b)-b>P_8(a,b)-\lambda ub/v\) with
+\(\lambda=2.167/61770\).
+For this increasing expression the lower endpoint is \(K\sqrt a\),
+where \(u/v<1.954\). At \(u=19\log10\), subtraction of
+\(1.954K\lambda\) from \(P_8(a,K\sqrt a)/\sqrt a\) leaves
+more than \(1.77000012\). Both lower bounds exceed their
+corresponding errors in \eqref{eq:shortpsi}, proving part~1 of
+Theorem~\ref{th:explicit}.
+
+\subsection{The range up to \texorpdfstring{\(1.101\cdot10^{26}\)}{1.101 times 10 to the power 26}}
+Write \(M=1.101\cdot10^{26}\), \(a_0=5\cdot10^{18}\), \(d=2.42\),
+and \(\eta_0=4\cdot10^{-9}\). Johnston, using the verified height
+\(T=3\cdot10^{12}\) of Platt and Trudgian \cite{PT}, gives
+\(|\pi(x)-\li(x)|<\sqrt x\log x/(8\pi)\) for \(2657\le x\le M\)
+\cite[Eq.~(3.6) and Corollary~3.3]{Johnston}. His proof also gives
+\begin{equation}\label{eq:johnstonpsi}
+ |\psi(x)-x|\le \sqrt x\log x(\log x-d)/(8\pi)
+ \qquad(a_0\le x\le M),
+\end{equation}
+using Eq.~(3.21) of the published proof with parameter \(C=2.42\).
+The height requirement is
+\[
+ 9.06\sqrt{x/\log x}/\log\log x\le T.
+\]
+The left-hand side is increasing in this range and the
+inequality holds strictly at \(M\).
+Thus a half-weight convention at prime powers can be converted
+to the ordinary right-continuous counts by limits from above.
+
+First consider \(b\ge401\sqrt a\). The bound for \(\pi-\li\),
+the inequality \(\int_a^sdt/\log t<b/u\), the concavity of
+\(\sqrt x\log x\), and \(\pi(b)\ge b/(v-1)\) from
+\cite[Theorem~1.10(5)]{Dus98} give the sufficient comparison
+\[
+ H_a(b)=b\left(\frac{u}{v-1}-1-\frac{u(u+2)}{16\pi\sqrt a}\right)
+ \ge \frac{\sqrt a\,u^2}{4\pi}.
+\]
+Here \(b\ge5393\) and \(H_a\) is concave for \(v>3\).
+At \(b=a\) the comparison follows from
+\(\sqrt a/(u-1)>(5u^2+2u)/(16\pi)\) using \(a\ge a_0,43<u<60\).
+At \(b=401\sqrt a\) put \(d_0=\log401-1<5\). The normalized
+left-hand side is
+\[
+ \frac{401(u-2d_0)}{u^2(u+2d_0)}
+ -\frac{401(1+2/u)}{16\pi\sqrt a}.
+\]
+The first term decreases with \(d_0\) and \(u\). At \(d_0=5\)
+and \(u=59.964\), an upper bound on \(\log M\), it exceeds
+\(.07964\). The second term has magnitude less than \(5\cdot10^{-9}\),
+and the difference exceeds \(1/(4\pi)\). Concavity proves the
+comparison for larger lengths.
+
+Now let \(b\le401\sqrt a\).
+The function \(h(x)=\sqrt x\log x(\log x-d)\) is concave, since
+\(h''(x)=x^{-3/2}[2-(\log x)(\log x-d)/4]<0\) for \(x\ge a_0\).
+With \(uN\le\psi(s)-\psi(a)\), a tangent bound in
+\eqref{eq:johnstonpsi} gives
+\begin{equation}\label{eq:upperlong}
+ uN(a,b)<b+\sqrt a\,u^2\left(\frac{1-d/u}{4\pi}+\eta_0\right).
+\end{equation}
+Indeed the normalized contribution of \(bh'(a)/(8\pi)\)
+is bounded by \(401(1/2+2/43)/(8\pi\sqrt{a_0})<\eta_0\).
+All proposed cutoffs exceed \(4\cdot10^{11}\), and on the
+short branch \(v<37\), \(b<10^{19}\). For a length lower
+endpoint \(b_*\le b\), put \(\lambda=g(\log b_*)/\sqrt{b_*}\).
+Equations \eqref{eq:butheli}--\eqref{eq:li8} give
+\begin{equation}\label{eq:lowerlong}
+ u\pi(b)-b>b[S_8(u,v)-1-\lambda u/v].
+\end{equation}
+At each chosen endpoint \(\lambda<10^{-5}\). The right-hand
+side increases with \(b\) on the short branch by the same
+derivative test, now with \(u/v>3/2\) and \(v>26\).
+If the proposed cutoff is above \(401\sqrt a\), the fallback
+comparison suffices.
+
+For minimum \(A\) and coefficient \(C\) from
+Table~\ref{tab:constants}, take \(b_*=C\sqrt A\log^2 A\) and
+evaluate \eqref{eq:lowerlong} at \(b=C\sqrt a\,u^2\), with
+\(v_0=u/2+2\log u+\log C\). The required margin is
+\begin{equation}\label{eq:JC}
+ C[S_8(u,v_0)-1-\lambda u/v_0]-(1-d/u)/(4\pi)-\eta_0>0 .
+\end{equation}
+Here \(26<v_0<37\) and \(v_0-uv_0'>3.25\).
+The derivative of \(S_8-\lambda u/v_0\), multiplied by \(v_0^2\),
+has first term greater than \((1-10^{-5})3.25\) and remaining
+sum greater than \(-\sum_{j=1}^7 jj!/26^{j-1}>-1.2\), using
+\(uv_0'<v_0\). Thus the derivative of the margin is greater
+than \(.107\cdot2/37^2-d/(4\pi\cdot43^2)>0\). The certified
+values at \(u=\log A\) are in the table.
+
+\begin{table}[!htbp]
+\centering
+\begin{tabular}{rrr}
+\toprule
+Minimum \(a\) & \(C\) in \(b\ge C\sqrt a\log^2 a\) & Margin at the minimum\\
+\midrule
+\(5\cdot10^{18}\) & 0.112583  & \(8.76039\cdot10^{-9}\)\\
+\(10^{19}\)       & 0.1122672 & \(4.37685\cdot10^{-8}\)\\
+\(10^{20}\)       & 0.1112597 & \(6.14683\cdot10^{-8}\)\\
+\(10^{22}\)       & 0.1094228 & \(4.16813\cdot10^{-8}\)\\
+\(10^{24}\)       & 0.1077953 & \(1.76280\cdot10^{-8}\)\\
+\(10^{25}\)       & 0.1070503 & \(1.73282\cdot10^{-8}\)\\
+\bottomrule
+\end{tabular}
+\caption{Logarithmic coefficients for \(a+b\le M\). The certified
+margins in \eqref{eq:JC} are rounded for display.}
+\label{tab:constants}
+\end{table}
+
+For the fixed coefficient \(K=382.278\), the first table row
+suffices for \(a\le10^{25}\) since \(.112583(25\log10)^2<K\).
+Otherwise take \(b_*=K\sqrt{10^{25}}\), and at \(b=K\sqrt a\)
+put \(v_0=u/2+\log K\). The margin after division by \(\sqrt a\)
+is
+\[
+ K[S_8(u,v_0)-1-\lambda u/v_0]-u(u-d)/(4\pi)-\eta_0 u^2.
+\]
+It decreases with \(u\). From \eqref{eq:expansion}, with
+\(c=\log K<6\) and \(v_0>34\), the derivative of \(K(S_8-1)\)
+is at most \(Kc\sum_{j=1}^{8}j!/v_0^{j+1}\le Kc(4/3)/34^2<2.7\).
+The derivative of \(-\lambda Ku/v_0\) is negative, and that of
+\(u(u-d)/(4\pi)\) exceeds 8. At \(u=\log M\) the minimum
+margin is greater than \(0.000085\). This proves part~2 of
+Theorem~\ref{th:explicit}. Whenever \(s>10^{19}\) and \(b\le a\),
+one has \(a>a_0\), so the larger-range criterion is available
+whenever its length threshold is met.
+
+
+\subsection{Exact-arithmetic certificates}\label{sec:certificates}
+Appendix~\ref{app:finite-detail} gives the source audit, the endpoint arguments, and the complete derivations behind these checks.
+For rational \(x>0\), write \(x=2^kq\), \(1\le q\le2\), and
+put \(z=(q-1)/(q+1)\). For \(n=28\), the programs use
+\[
+ 0\le \log q-2\sum_{j=0}^{n-1}\frac{z^{2j+1}}{2j+1}
+ \le\frac{2z^{2n+1}}{(2n+1)(1-z^2)}.
+\]
+Indeed the remaining terms have denominators at least \(2n+1\)
+and their numerators form a geometric series. The same rule at
+\(q=2\) gives bounds for \(\log 2\). For interval arguments use
+monotonicity and round the bounds outward to multiples of
+\(10^{-24}\). For rational \(x\ge0\), integer square root of
+\(\lfloor10^{48}x\rfloor\) gives an integer \(j\) such that
+\(j/10^{24}\le\sqrt x<(j+1)/10^{24}\).
+For \(\pi\), bound the alternating series for each arctangent
+after 30 terms in Machin's identity
+\(\pi=16\arctan(1/5)-4\arctan(1/239)\).
+Decimal inputs are exact rationals. A positive lower endpoint
+certifies a positive margin. The programs apply these operations
+to the stated endpoint inequalities after the analytic proof
+reduces the continuous range to those comparisons.
+
+\section{Comparison with prior results}\label{sec:literature}
+Appendix~\ref{app:literature-detail} gives the detailed source comparisons and the concordance with the numbered propositions.
+
+\paragraph{Counting exceptions.}
+Dusart's condition is \(a\le(7/5)b\log b\,\log\log b\)
+for \(2\le b\le a\) \cite[Theorem~1, p.~296]{Dus02}.
+Alkan \cite[Corollary~1 and \S3]{Alkan} counts ordered pairs
+\(2\le b\le a\le X\) with a violation of the non-strict inequality
+in a more general setting, with a bound \(O_P(X^2/\log X)\).
+Chahal et al.\ \cite[Corollary~1.5 and \S2.3 of the preprint]{Chahal}
+work with the full prime-counting function and improve the pair
+bound via a prime number theorem error estimate. Theorem~\ref{th:density}
+gives a starting-point statement with all lengths quantified
+simultaneously, including equality in the failure event.
+Guth and Maynard \cite[Corollaries~1.3--1.4]{GM} supply the
+short-interval estimates for this deduction.
+
+\paragraph{Finite sufficient regions.}
+Axler's Theorem~1.4 \cite{Ax19} uses the coefficient
+\(2(1-2c_1/(\log a+c_1))\) of \(\sqrt a\), with
+\(c_1=2(1-\log2)\), in the non-strict region \(a+b\le10^{20}\).
+For \(\log a>40\) its coefficient exceeds \(1.9\). Thus
+\(a=10^{18}\), \(b=1686437000\) illustrates a point covered by the
+strict criterion in Theorem~\ref{th:explicit} below this
+particular Axler threshold. Axler's criterion reaches the larger
+endpoint and has no separate floor \(b\ge88789\).
+
+Write \(u=\log a\) and \(\ell=\log(0.08u^3)\).
+On \(43<u<60\), the coefficient in the finite-height criterion of
+Chahal et al.\ \cite[Remark~1.3 and Corollary~1.4 of the preprint]{Chahal}
+is greater than \(0.37\) in units of \(\sqrt a\,u^2\).
+Indeed, \(\ell/u\) decreases there since \(\ell>3\), and
+\(\log(0.08\cdot60^3)>9\), so \(\ell/u>0.15\).
+Their \(r_1=4\ell/u+140(\ell/u)^2>3.75\), and \(r_2>0\).
+The resulting coefficient exceeds \(4.75/(4\pi)>0.37\).
+This compares the stated sufficient thresholds in their overlap.
+Their eventual coefficient approaching \(1/(4\pi)\) comes from
+Corollary~1.2, with the full Riemann hypothesis and an
+\(\epsilon\)-dependent lower endpoint.
+
+\paragraph{Admissibility and contribution.}
+The maximum \(M(b)\) is the classical \(\rho^*(b)\) of
+Hensley and Richards \cite[p.~378]{HR}. The finite data through
+500 are an independent reproduction in the range already covered
+by the minimal-width computation \cite{Engelsma,GPY}.
+The computation isolates the length-two obstruction and bounds
+the contribution of all other lengths.
+Corollary~\ref{cor:table} uses the older data to strengthen the
+exceptional-set estimates. The specific starting-point count and
+the strict finite coefficients are the contributions for which
+the literature search found no matching statement. Priority
+remains undetermined.
+
+\section{Conclusion and scope}
+The leading terms of \(E_{\rm all}(X)\) come from the two possible
+offsets of a prime in an interval of length two. The estimate for
+\(E_{\rm all}(X)-E_2(X)\) controls what the simultaneous quantifier
+over all lengths adds to that elementary count. The finite results
+give pointwise strictness on the domains of Theorem~\ref{th:explicit}.
+
+The estimate for \(V(X)\) leaves open whether infinitely many
+starting points admit \(D(a,b)<0\). The sieve weights control an
+upper tail; an asymptotic for the true prime-count variance in the
+smallest power ranges remains open here. The finite constants are
+sufficient, and their optimality is undetermined. In particular,
+the verified zero height used in \eqref{eq:johnstonpsi} imposes a
+finite upper endpoint. Corollary~\ref{cor:table} uses the exact
+minimal widths reported by Engelsma, whose search beyond \(b=500\)
+was not reproduced in this work.
+
+\section*{Data and code availability}
+The accompanying source archive contains the admissibility search
+through \(b=500\), the splitting certificate, rational interval
+checks for the finite constants, and the script that compares
+Engelsma's tabulated widths with \(\pi(b)\).
+
+\section*{Acknowledgments}
+AI tools assisted with drafting and computational checks.
+
+
+\appendix
+\input{source/Technical_Appendices.tex}
+
+\clearpage
+\section{Finite analytic estimates and endpoint certificates}\label{app:finite-detail}
+The extensions of the explicit criteria in Section~\ref{sec:finite}
+use the published bounds audited below. The proof audit for
+Propositions~\ref{base:1}--\ref{base:40} gives the domains, rounding
+conventions, and endpoint inequalities used in the original criteria.
+
+\input{translated/03.tex}
+\input{supplements/analytic-audit.tex}
+\input{translated/04.tex}
+\input{translated/05.tex}
+\input{supplements/conditional-finite-comparison.tex}
+
+\section{Admissibility, arithmetic criteria, and finite searches}\label{app:admissibility-detail}
+The arithmetic proof audit supports Propositions~\ref{base:41}--\ref{base:60}.
+The admissible-set characterization leads to the exact search
+and splitting checks used in Section~\ref{sec:admissibility}.
+
+\input{supplements/arithmetic-audit.tex}
+\input{translated/09.tex}
+\input{supplements/independent-search.tex}
+\input{supplements/finite-splitting.tex}
+
+\section{Moments, short intervals, and exceptional sets}\label{app:density-detail}
+The blockwise first-moment argument for
+Propositions~\ref{base:61}--\ref{base:65} precedes the second-moment
+and short-interval tools. The subsequent calculations assemble the
+simultaneous bounds of Section~\ref{sec:moments} and show how the
+finite input changes the exceptional-set exponents.
+
+\input{supplements/first-moment-audit.tex}
+\input{translated/06.tex}
+\input{translated/07.tex}
+\input{translated/08.tex}
+\input{supplements/first-exceptional-refinement.tex}
+\input{supplements/exceptional-set-audit.tex}
+\input{supplements/width-comparison.tex}
+
+\section{Literature, concordance, and reproducibility}\label{app:literature-detail}
+The comparisons here supplement Section~\ref{sec:literature}.
+The concordance and reproduction notes identify the original
+result numbers, published inputs, and computational checks.
+
+\input{translated/01.tex}
+\input{supplements/literature-comparison.tex}
+\input{translated/10.tex}
+The editorial and release records are included in the source ZIP at
+\nolinkurl{research_history/editorial_and_release_checks.tex}.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{Alkan} E. Alkan, A generalization of the Hardy--Littlewood
+conjecture, \emph{Integers} \textbf{22} (2022), A53.
+\url{https://math.colgate.edu/~integers/w53/w53.pdf}.
+\bibitem{Ax19} C. Axler, Some results on a conjecture of Hardy and
+Littlewood, arXiv:1909.12625v2 (2019).
+\url{https://arxiv.org/abs/1909.12625}.
+\bibitem{Ax24} C. Axler, Effective estimates for some functions defined
+over primes, \emph{Integers} \textbf{24} (2024), A34.
+\url{https://math.colgate.edu/~integers/y34/y34.pdf}.
+Equation (5.4) is cited from \url{https://arxiv.org/abs/2203.05917v4}.
+\bibitem{Buthe} J. B\"uthe, An analytic method for bounding \(\psi(x)\),
+\emph{Math. Comp.} \textbf{87} (2018), 1995--2009.
+\url{https://doi.org/10.1090/MCOM/3264}.
+\bibitem{Chahal} B. Chahal, E. Elma, N. Fellini, A. Vatwani, and D. N. T. Vo,
+On the second Hardy--Littlewood conjecture, \emph{Acta Arith.}
+\textbf{223} (2026), 185--196. \url{https://doi.org/10.4064/aa250808-4-11}.
+Corollary numbering is from arXiv:2503.02766v1.
+\bibitem{Dus98} P. Dusart, \emph{Autour de la fonction qui compte le nombre
+de nombres premiers}, doctoral thesis, Universit\'e de Limoges, 1998.
+\url{https://www.unilim.fr/pages_perso/pierre.dusart/Documents/T1998_01.pdf}.
+\bibitem{Dus02} P. Dusart, Sur la conjecture \(\pi(x+y)\le\pi(x)+\pi(y)\),
+\emph{Acta Arith.} \textbf{102} (2002), 295--308.
+\url{https://doi.org/10.4064/aa102-4-1}.
+\bibitem{Dus18} P. Dusart, Explicit estimates of some functions over primes,
+\emph{Ramanujan J.} \textbf{45} (2018), 227--251.
+\url{https://doi.org/10.1007/s11139-016-9839-4}.
+\bibitem{Engelsma} T. J. Engelsma, \emph{Permissible patterns of primes},
+working draft, 3 June 2009, Table~5, p.~29.
+\url{https://www.opertech.com/primes/permissiblepatterns.pdf}.
+\bibitem{GPY} D. A. Goldston, J. Pintz, and C. Y. Y{\i}ld{\i}r{\i}m,
+Primes in tuples I, \emph{Ann. of Math.} \textbf{170} (2009), 819--862,
+\S3. \url{https://annals.math.princeton.edu/wp-content/uploads/annals-v170-n2-p10-p.pdf}.
+\bibitem{Gallagher} P. X. Gallagher, On the distribution of primes in
+short intervals, \emph{Mathematika} \textbf{23} (1976), 4--9.
+\url{https://doi.org/10.1112/S0025579300016442}.
+\bibitem{GM} L. Guth and J. Maynard, New large value estimates for Dirichlet
+polynomials, \emph{Ann. of Math.} \textbf{203} (2026), 623--675.
+\url{https://doi.org/10.4007/annals.2026.203.2.6}.
+\bibitem{HL1923} G. H. Hardy and J. E. Littlewood, Some problems of
+\emph{Partitio numerorum}; III. On the expression of a number as a sum of
+primes, \emph{Acta Math.} \textbf{44} (1923), 1--70.
+\url{https://doi.org/10.1007/BF02403921}.
+\bibitem{HR} D. Hensley and I. Richards, Primes in intervals,
+\emph{Acta Arith.} \textbf{25} (1974), 375--391.
+\url{https://doi.org/10.4064/aa-25-4-375-391}.
+\bibitem{Johnston} D. R. Johnston, Improving bounds on prime counting
+functions by partial verification of the Riemann hypothesis,
+\emph{Ramanujan J.} \textbf{59} (2022), 1307--1321.
+\url{https://doi.org/10.1007/s11139-022-00616-x}.
+Equation numbering is from arXiv:2109.02249v2.
+\bibitem{JY} D. R. Johnston and A. Yang, Some explicit estimates for the
+error term in the prime number theorem, \emph{J. Math. Anal. Appl.}
+\textbf{527} (2023), 127460. \url{https://doi.org/10.1016/j.jmaa.2023.127460}.
+Equation (5.1) is cited from arXiv:2204.01980.
+\bibitem{PT} D. Platt and T. Trudgian, The Riemann hypothesis is true up to
+\(3\cdot10^{12}\), \emph{Bull. Lond. Math. Soc.} \textbf{53} (2021), 792--797.
+\url{https://doi.org/10.1112/blms.12460}.
+\bibitem{Segal} S. Segal, On \(\pi(x+y)\le\pi(x)+\pi(y)\),
+\emph{Trans. Amer. Math. Soc.} \textbf{104} (1962), 523--527.
+
+\bibitem{Udrescu} V. \c{S}. Udrescu, Some remarks concerning the conjecture
+\(\pi(x+y)\le\pi(x)+\pi(y)\),
+\emph{Rev. Roumaine Math. Pures Appl.} \textbf{20} (1975), 1201--1209.
+
+\bibitem{broad} S. Broadbent, H. Kadiri, A. Lumley, N. Ng and K. Wilk, Sharper bounds for the Chebyshev function $\vartheta(x)$, arXiv:2002.11068v2 (2021), \url{https://arxiv.org/abs/2002.11068}.
+\bibitem{lp} J. D. Lichtman and C. Pomerance, research paper on smooth numbers, Proposition 2.1, accessible text at \url{https://math.dartmouth.edu/~carlp/smoothfinal.pdf}.
+\bibitem{schoenfeld} L. Schoenfeld, Sharper bounds for the Chebyshev functions $\theta(x)$ and $\psi(x)$. II, \emph{Math. Comp.} 30 (1976), 337--360.
+\bibitem{dusart} P. Dusart, Estimates of some functions over primes without R.H., arXiv:1002.0442 (2010), \url{https://arxiv.org/abs/1002.0442}. See also his 1998 thesis for earlier explicit bounds; exact attribution of the two thresholds used here requires primary-source checking.
+\end{thebibliography}
+\end{document}
