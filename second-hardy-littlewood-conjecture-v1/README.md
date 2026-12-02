@@ -1,4 +1,4 @@
-# The Second Hardy–Littlewood Conjecture, π(a) + π(b) ≥ π(a + b): Strictness for Almost All Starting Points and in Explicit Finite Regions — Version 1
+# The Second Hardy–Littlewood Conjecture, π(a)+π(b) ≥ π(a+b) — Version 1
 
 ## Strictness for Almost All Starting Points and in Explicit Finite Regions
 
