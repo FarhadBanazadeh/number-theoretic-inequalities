@@ -1,0 +1,2279 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable,microtype,hyperref,xcolor}
+\usepackage[margin=25mm,headheight=0pt,footskip=14mm]{geometry}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,pdftitle={Firoozbakht's conjecture: conditional global gap 2106 and certified two-sided reduction through 4000},pdfauthor={Farhad Banazadeh}}
+\pagestyle{plain}
+
+% Sidebar reproduced from the author's reference article (PDF coordinates).
+% 7.5 bp Latin Modern Roman 8; blue DOI, black version/date, green links.
+\usepackage{graphicx}
+\definecolor{sideblue}{RGB}{0,0,255}
+\definecolor{sidegreen}{RGB}{0,140,0}
+\newcommand{\SidebarLink}[3]{%
+  \href{#1}{\raisebox{0pt}[6.621bp][2.871bp]{\textcolor{#2}{#3}}}}
+\newcommand{\ZenodoSidebar}{%
+  \begingroup
+  \unitlength=1pt
+  \put(15.12550875,-630.068){\rotatebox{90}{%
+    \fontsize{7.528125}{9}\selectfont
+    \SidebarLink{https://doi.org/10.5281/zenodo.24857124}{sideblue}{10.5281/zenodo.24857124}%
+    \hspace*{5.009bp}\textcolor{black}{V2 [NT] 5 Dec 2026}%
+    \hspace*{1.995bp}\textcolor{sidegreen}{\SidebarLink{https://orcid.org/0009-0004-7023-0298}{sidegreen}{ORCID}/\space\SidebarLink{https://github.com/FarhadBanazadeh/number-theoretic-inequalities}{sidegreen}{GITHUB}}}}%
+  \endgroup
+}
+\AddToHook{shipout/foreground}{\ZenodoSidebar}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}\newtheorem{remark}{Remark}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+\setlength{\emergencystretch}{5em}
+\newcommand{\Glo}{\mathcal G}
+\title{Firoozbakht's Conjecture $p_{n+1}^{1/(n+1)}<p_n^{1/n}$:\\
+A Conditional Global Verification Criterion for Prime Gaps up to 2106 and Certified Two-Sided Reduction through 4000\\[4pt]
+\large Seventeen Research Stages and Final Reproducibility Audit}
+\author{Farhad Banazadeh\\
+\href{mailto:fn.bana@hotmail.com}{fn.bana@hotmail.com}\\
+ORCID: \href{https://orcid.org/0009-0004-7023-0298}{0009-0004-7023-0298}}
+\date{5 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend the Version 1 result (19 November 2026, DOI 10.5281/zenodo.24368695) by seventeen cumulative research stages and a final reproducibility audit. Assuming Axler's explicit upper prime-counting bound, the published verification below $2^{64}$, and the reported exhaustive gap cap 1854 through $X=1.445\times10^{20}$, Firoozbakht's inequality holds for every consecutive-prime gap of size at most 2106, irrespective of its starting prime. Every pair starting below $X$ also satisfies the inequality under these inputs. Using Fiori--Kadiri--Swidinsky prime-counting estimates, an anchored inverse-logarithmic envelope and strict rational logarithm bounds, we certify 947 pairs of failure and safety endpoints for every even gap 2108--4000, and four additional isolated examples. Under explicit analytic and earlier computational inputs, global validity through 4000 is equivalent to finite exact-gap exclusions and checks in the remaining strips. Their aggregate width ratio is approximately $7.6332056\cdot10^{-8}\%$ over the continuous family; this is not a proportion of completed verification. Lean 4 source contains 2295 named theorem declarations, including 951 final paired endpoint certificates and 64 recursive primality proofs at three coverage boundaries. All 951 endpoint pairs were independently checked by rational arithmetic. External published results and coverage propositions remain explicit hypotheses; the remaining prime-gap searches have not been performed. No full proof of the conjecture is claimed.
+\end{abstract}
+\clearpage\tableofcontents\clearpage
+\section{Introduction, scope and historical context}
+For the $n$th prime $p_n$, the conjecture of Farideh Firoozbakht asserts strict decrease of $p_n^{1/n}$. Kourbatov combined explicit estimates for the prime-counting function with first-occurrence gap data to verify the conjecture below $4\times10^{18}$; his later addendum reports $2^{64}$ and the gap threshold $g<1920$ \cite{Kourbatov,KourbatovBounds}. Visser independently discusses verification below $2^{64}$ and stronger related conjectures \cite{Visser}. Dusart and Axler provide the estimates used in the present analytic approach \cite{Dusart,Axler2014,Axler2024,Axler2018}. The distinction between a finite range of starting primes and a global statement restricted by gap size is essential.
+
+The first version \cite{BanazadehV1} established a conditional global criterion through gap 2072 at the reported $10^{20}$ frontier. This manuscript is a cumulative research version, not a claim that all finite exclusions have been completed. We document every research stage up to 17 and the final Stage 18 reproducibility audit, retaining previous intermediate results even when a later argument improves or eliminates an assumption. The technical supplement preserves the chronological reports, every final source module with line numbers, numerical CSVs, complete theorem inventory, certificate generators and verification logs. The ZIP also includes Version 1 and all historical stage packages. The mathematical statements, rather than a particular machine or implementation, determine the logical scope.
+
+Write $\mathcal F(p,q)$ for Firoozbakht's inequality at consecutive primes $p<q$, and define $\Glo(M)$ to mean $\forall p,q$ consecutive, $q-p\le M\Rightarrow\mathcal F(p,q)$. In Lean these are \code{FiroozbakhtAt} and \code{GlobalUpTo}, using Mathlib's actual natural primes and prime-counting function. All displayed terminating decimal coefficients used in proofs are exact rationals.
+\section{Exact reformulation and a sufficient criterion}
+The defining inequality, in natural-power form, is
+\begin{equation}\label{eq:conj}p_n^{n+1}>p_{n+1}^{n}\qquad(n\ge1).\end{equation}
+Write
+\[
+p=p_n,\qquad q=p_{n+1}=p+g,\qquad
+g=g_n,\qquad L=\log p,\qquad n=\pi(p).
+\]
+Taking logarithms in \eqref{eq:conj} gives the exact equivalences
+\begin{align}
+p^{n+1}>q^n
+&\iff (n+1)\log p>n\log(p+g)\notag\\
+&\iff n\log\left(1+\frac gp\right)<L,\label{eq:exact}\\
+&\iff g<p\left(\exp\left(\frac{L}{\pi(p)}\right)-1\right).\label{eq:exactgap}
+\end{align}
+The strict inequality is important: equality in \eqref{eq:exactgap} would not suffice.
+
+\begin{lemma}[Prime-counting upper-bound criterion]\label{lem:upper}
+Let $U(p)>0$ satisfy $\pi(p)\le U(p)$. Either of the following conditions is sufficient for \eqref{eq:conj}:
+\begin{align}
+g&<p\left(\exp\left(\frac{L}{U(p)}\right)-1\right),\label{eq:exp}\\
+g&\le \frac{pL}{U(p)}.\label{eq:simple}
+\end{align}
+\end{lemma}
+\begin{proof}
+For \eqref{eq:exp}, monotonicity of the logarithm gives
+$\pi(p)\log(1+g/p)\le U(p)\log(1+g/p)<L$.
+For \eqref{eq:simple}, the strict elementary inequality
+$\log(1+t)<t$ for $t>0$ yields
+\[
+\pi(p)\log(1+g/p)<\pi(p)\frac gp
+\le U(p)\frac gp\le L.
+\]
+Apply \eqref{eq:exact}.
+\end{proof}
+In particular, if $U(p)=pA(L)/L$, a sufficient condition is
+\begin{equation}\label{eq:Acriterion}
+g\le\frac{L^2}{A(L)}.
+\end{equation}
+If $U(p)=p/B(L)$ with $B(L)>0$, it is enough that
+\begin{equation}\label{eq:Bcriterion}
+g\le LB(L).
+\end{equation}
+
+\section{Explicit bounds of Dusart}
+We record three useful published forms of explicit upper bounds for $\pi(x)$ from Dusart \cite[Theorem 6.9]{Dusart}; their hypotheses must be checked before use:
+\begin{align}
+\pi(x)&\le \frac{x}{\log x}\left(1+\frac{1.2762}{\log x}\right)
+&& (x>1),\label{eq:dus1}\\
+\pi(x)&\le \frac{x}{\log x-1.1}
+&& (x\ge 60184),\label{eq:dus2}\\
+\pi(x)&\le \frac{x}{\log x}
+\left(1+\frac1{\log x}+\frac{2.334}{(\log x)^2}\right)
+&& (x\ge 2953652287).\label{eq:dus3}
+\end{align}
+The denominator in \eqref{eq:dus2} is positive throughout its stated range. By Lemma~\ref{lem:upper}, the corresponding sufficient thresholds are
+\begin{align}
+D_1(L)&=\frac{L^2}{1+1.2762/L},\label{eq:D1}\\
+D_2(L)&=L(L-1.1)=L^2-1.1L,\label{eq:D2}\\
+D_3(L)&=\frac{L^2}{1+1/L+2.334/L^2}.\label{eq:D3}
+\end{align}
+For comparison, a putative estimate $\pi(p)<p/(L-4)$, \emph{only in a range where independently justified}, would imply the sufficient inequality $g\le L^2-4L$. This exploratory expression is not used as a global theorem.
+
+\section{Axler's inverse-logarithmic expansions}
+\subsection{An earlier eight-term bound}
+Axler's 2015 paper \cite[Lemma 20]{Axler2015Sequence} proves the following earlier explicit bound for every $x>1$; it is retained for historical comparison and is not needed in the main proof:
+\begin{align}
+\pi(x)&<\frac{x}{L}A_{\mathrm{old}}(L),\qquad L=\log x,\label{eq:Aold}\\
+A_{\mathrm{old}}(L)&=
+1+\frac1L+\frac2{L^2}+\frac{6.35}{L^3}
++\frac{24.35}{L^4}+\frac{121.75}{L^5}
++\frac{730.5}{L^6}+\frac{6801.4}{L^7}.\notag
+\end{align}
+For $x>1$, \eqref{eq:Acriterion} therefore gives $g\le L^2/A_{\mathrm{old}}(L)$ as a sufficient criterion at a prime $x=p$. The published bound is an external result; its original proof is not independently formalized here.
+
+\subsection{The improved seventh-inverse-power bound}
+Axler's 2024 Proposition 5 \cite{Axler2024} gives an explicit estimate of the form
+\begin{align}
+\pi(x)&<\frac{x}{L}A_7(L),\label{eq:A7}\\
+A_7(L)&=1+\frac1L+\frac2{L^2}+\frac{6.024334}{L^3}
++\frac{24.024334}{L^4}+\frac{120.12167}{L^5}\notag\\
+&\quad+\frac{720.73002}{L^6}+\frac{6098}{L^7}.\notag
+\end{align}
+Thus, in its validity range,
+\begin{equation}\label{eq:H7}
+g\le H_7(L):=\frac{L^2}{A_7(L)}
+\end{equation}
+is sufficient. The displayed upper bound is valid for every $x>1$, as stated in Axler's Proposition 5. The bracket includes powers through $L^{-7}$, corresponding to a final term of order $x/L^8$ in the bound for $\pi(x)$. The familiar asymptotic series with factorial coefficients cannot itself be substituted for an explicit inequality without an error estimate.
+
+\subsection{Axler's 2024 rational estimate}
+The decisive estimate used here is Axler's Theorem 2 \cite{Axler2024}:
+\begin{equation}\label{eq:axler}
+\pi(x)<\frac{x}{B(\log x)}\qquad(x\ge48),
+\end{equation}
+where
+\begin{align}
+B(L)={}&L-1-\frac1L-\frac{3.024334}{L^2}
+-\frac{12.975666}{L^3}-\frac{71.048668}{L^4}\notag\\
+&-\frac{461.364417856444}{L^5}-\frac{4331.1}{L^6}.\label{eq:B}
+\end{align}
+For $L\ge64\log2$, $B(L)>0$. Define
+\begin{align}
+F(L):=LB(L)
+={}&L^2-L-1-\frac{3.024334}{L}
+-\frac{12.975666}{L^2}-\frac{71.048668}{L^3}\notag\\
+&-\frac{461.364417856444}{L^4}
+-\frac{4331.1}{L^5}.\label{eq:F}
+\end{align}
+Then $g\le F(\log p)$ suffices for Firoozbakht's inequality at every prime $p\ge2^{64}$. Differentiation yields
+\begin{align}
+F'(L)={}&2L-1+\frac{3.024334}{L^2}
++\frac{25.951332}{L^3}+\frac{213.146004}{L^4}\notag\\
+&+\frac{1845.457671425776}{L^5}
++\frac{21655.5}{L^6}>0\qquad(L\ge1).\label{eq:deriv}
+\end{align}
+Thus the threshold is strictly increasing on the entire range of application.
+
+\section{Baseline formalization and the input ledger}
+\label{sec:ledger}
+Let $P_0=2^{64}$, $X_0=10^{20}$, $X_1=142\times10^{18}$, and $X=144500000000000000000$. For a reported cap $M$ at $Z$, define
+\[
+ \operatorname{Cap}(Z,M):\quad \forall p,q\text{ consecutive},\quad
+ P_0\le p<Z\ \Longrightarrow\ q-p\le M.
+\]
+The following are propositions, not newly declared axioms. In particular, the external arithmetic is not established merely by compilation.
+\begin{itemize}
+\item \code{AxlerBound}: the strict upper estimate \eqref{eq:axler} for natural $p\ge48$; \code{AxlerTail} is its restriction to $p\ge P_0$.
+\item \code{C1}: $\mathcal F(p,q)$ for every consecutive pair with $p<P_0$ (reported in \cite{Kourbatov,Visser}).
+\item \code{C2} or \code{Coverage20}: $\operatorname{Cap}(X_0,1724)$. \code{Coverage142} and \code{Coverage1445}: respectively $\operatorname{Cap}(X_1,1854)$ and $\operatorname{Cap}(X,1854)$.
+\item \code{ChebyshevUpper}: for real $x\ge10^{18}$, $\theta(x)\le x+0.024334x/(\log x)^3$; \code{AxlerBaseData}: $\pi(10^{18})=24739954287740860$ and $\theta(10^{18})\ge999999999144115634$. These are the analytic and arithmetic inputs in Stage 2.
+\item \code{AxlerSeriesBound}: the upper estimate \eqref{eq:A7}. \code{FKSTheta44}, \code{FKSThetaTable} and \code{ThetaTail} are the explicit error propositions described in Stages 6--7.
+\item \code{AxlerLower2018} and \code{AxlerLower2024}: the published lower estimates in Stages 10 and 12.
+\end{itemize}
+The baseline 34 named theorems include exact natural-power, logarithmic, and exponential equivalence; general linear, exponential, reciprocal and series criteria; monotonicity and exact rational bounds $1922<F(64\log2)<1923$, $2073<F(20\log10)<2074$. For any $p\ge P_0$, the linear criterion is sufficient. Combining the bound with C1 proves $\Glo(1922)$; adding C2 proves $\Glo(2072)$, since $1724<1922$ and $2072<2073$. Any counterexample under the three inputs has gap at least 2074: the sole odd consecutive-prime gap is $(2,3)$ of size 1, covered by C1. The indexed version uses the zero-indexed Mathlib enumeration with the correct rank shift. The analytic tail alone needs only AxlerTail.
+
+\begin{remark}[Correction to Version 1, Section 8.1]
+For $L\ge44$, the correct comparison is
+\[
+ F(L)>L^2-L-1.17.
+\]
+Indeed the sum of negative inverse-power corrections beyond $L^2-L-1$ decreases with $L$ and is less than $0.17$ at 44. The formal theorem \code{comparison_for_large_log} establishes the direction. The main Version 1 implication is unaffected. We compare specific thresholds, not priority or superiority over every published bound.
+\end{remark}
+For example, $(p,q)=(113,127)$ has $n=30$, $g=14$; the exact ceiling is $113^{31/30}-113\approx19.286$. The simple sufficient gap condition and exact inequality must not be conflated. In general, a failure of a sufficient test alone does not constitute a counterexample.
+
+\section{Stage 1: differential and polynomial audit (63 theorems)}
+The first stage adds 29 declarations. Set
+\[c=(3.024334,12.975666,71.048668,461.364417856444,4331.1).\]
+Then
+\[
+ F(L)=L^2-L-1-\sum_{j=1}^5c_jL^{-j},\quad
+ F'(L)=2L-1+\sum_{j=1}^5jc_jL^{-j-1},
+\]
+\[
+ F''(L)=2-\sum_{j=1}^5j(j+1)c_jL^{-j-2}.
+\]
+Thus $F'(L)>2L-1$ for $L>0$, and $F''(L)>1$ for $L\ge44$. The product identity $F'=B+LB'$ is checked, with $B'>1$ for $L>0$, $B>0$ for $L\ge44$. For $p>0$, $\frac{d}{dp}F(\log p)=F'(\log p)/p$, positive for $\log p\ge1$. The algebraic proof of strict monotonicity and the mean-value proof are both retained.
+
+For $A_7=1+\sum_{k=1}^7a_kL^{-k}$, $A_7'=-\sum k a_kL^{-k-1}<0$ and $H_7'=(2LA_7-L^2A_7')/A_7^2>0$. The exact Dusart rational forms and their derivatives are retained:
+\[
+ D_1=\frac{L^3}{L+1.2762},\quad D_3=\frac{L^4}{L^2+L+2.334},
+\]
+\[
+ D_1'=\frac{L^2(2L+3\cdot1.2762)}{(L+1.2762)^2},\quad
+ D_2'=2L-1.1,\quad
+ D_3'=\frac{L^3(2L^2+3L+4\cdot2.334)}{(L^2+L+2.334)^2}.
+\]
+Positivity holds for $L>0$ for $D_1,D_3$ and $L\ge1$ for $D_2$. The individual derivative statements and dependencies are in Stage 1's historical archive and the cumulative \code{Stage5Base.lean}.
+
+\section{Stage 2: reconstructing the relevant Axler upper-bound tail (91 theorems)}
+Let $a=10^{18}$, $\eta=0.024334$, $P_a=24739954287740860$, $T_a=999999999144115634$. Using genuine prime sums, Lean proves the Abel identity
+\[
+ \pi(x)=\pi(a)-\frac{\theta(a)}{\log a}+\frac{\theta(x)}{\log x}
+       +\int_a^x\frac{\theta(t)}{t(\log t)^2}\,dt,\qquad x\ge a>1.
+\]
+The Chebyshev estimate and the two base values give $\pi(x)\le J(x)$, where
+\begin{align*}
+ J(x)={}&P_a-\frac{T_a}{\log a}+\frac{x}{\log x}
+  +\frac{\eta x}{(\log x)^4}\\
+ &+\int_a^x\left(\frac{1}{(\log t)^2}+\frac{\eta}{(\log t)^5}\right)dt.
+\end{align*}
+The derivative is $J'=1/L+\eta/L^4-3\eta/L^5$. With $V(x)=x/B(L)$, $V'=(B-B')/B^2$. Clearing the positive denominators gives the exact polynomial numerator
+\[
+ (B-B')L^{17}-(L^4+\eta L-3\eta)B^2L^{12}.
+\]
+This has degree 11 after expansion. The source verifies the polynomial identity and all positive coefficients after shifting by $41.446$. It verifies
+$41.44653165<\log(10^{18})<41.44653171$ and $V(a)-J(a)>0$ using rational comparisons. Positivity of $V'-J'$ and the mean-value theorem imply $V(x)>J(x)$ on the entire tail. Thus \code{axlerTail_of_theta} derives AxlerTail from ChebyshevUpper and AxlerBaseData, and \code{global_gap_2072_from_theta} derives the earlier global theorem from these inputs and C1,C2. The underlying Chebyshev bound and base arithmetic are still external; Axler's full result on $48\le x<10^{18}$ is not reconstructed.
+
+\section{Stage 3: thirteen certified roots through 2098 (113 theorems)}
+For $K(x)=F(\log x)$, strict increase and continuity on $[10^{20},\infty)$ ensure uniqueness of each bracketed root $K(x)=g$. Rational logarithm enclosures verify the two strict inequalities $K(l_g)<g<K(u_g)$, $g=2074,2076,\ldots,2098$. Examples:
+\begin{center}\small
+\begin{tabular}{rrr}\toprule
+$g$ & $l_g$ & $u_g$\\\midrule
+2074 & 100401400000000000000 & 100401700000000000000\\
+2076 & 102629100000000000000 & 102629400000000000000\\
+2078 & 104905100000000000000 & 104905400000000000000\\
+2098 & 130559300000000000000 & 130559600000000000000\\\bottomrule
+\end{tabular}\end{center}
+Define $\operatorname{Excl}(g;S,U)$ to mean no consecutive pair starting at $S\le p<U$ has exact gap $g$. Under AxlerTail,C1,C2 and the 13 exclusions $\operatorname{Excl}(g;X_0,u_g)$, induction over even gaps proves $\Glo(2098)$ (\code{global_gap_2098_from_windows}). The theta-based variant replaces AxlerTail by Stage 2 inputs. These are sufficient requirements, not verified finite exclusions. Every Stage 3 row and its logarithm brackets is preserved in \code{frontiers.csv}.
+
+\section{Stage 4: improved thresholds and the conditional 2110 route (152 theorems)}
+Clearing denominators and shifting polynomials by $44$ proves $D_i(L)<F(L)$ for $i=1,2,3$ and $L\ge44$. The comparison $F(L)<H_7(L)$ holds on $44\le L\le50$, but fails at $L=100$ (where $H_7<F$). Algebraically $A_7<A_{\rm old}$ and $H_7>L^2/A_{\rm old}$ for $L>0$; the historical expression's external validity is not assumed.
+
+Define $E(L)=e^L(\exp(F(L)e^{-L})-1)$. The exact exponential upper-count criterion yields the stronger sufficient test $g\le E(\log p)$ under the strict Axler estimate. For $L\ge44$,
+\[
+ 0<E(L)-F(L)<10^{-9},\qquad E(L)\ge F(L)+\frac{F(L)^2}{2e^L}.
+\]
+The upper comparison uses $e^L\ge L^{24}/24!$ and $\exp z<1/(1-z)$ for $0<z<1$. A small positive correction need not preserve every integer floor.
+
+The Stage 4 root brackets for 2098 are
+\begin{align*}
+ H_7:&\ (130559495900000000000,130559495950000000000),\\
+ F:&\ (130559496710000000000,130559496760000000000).
+\end{align*}
+The root reduction is between $760000000000$ and $860000000000$. There are six new $F$ brackets for gaps 2100--2110 and an improved $H_7$ bracket for 2074, all recorded with exact log enclosures in \code{frontiers_phase4.csv}.
+
+The weaker middle premise \code{MidNoTarget(M)} requires that any gap at most $M$ beginning in $[P_0,X_0)$ is at most 1922, leaving larger gaps unrestricted. C2 implies this premise. Using either AxlerTail with C1,C2 and 19 exact-gap windows or AxlerSeriesBound with C1, MidNoTarget(2110) and the corresponding series windows, yields $\Glo(2110)$ conditionally. The latter retains the 18 other endpoints and improves the 2098 one. Both routes preserve their separate external premises.
+
+\section{Stage 5: refining the inverse-logarithmic bound (226 theorems)}
+Put $U_7(x)=xA_7(L)/L$, $D(x)=U_7(x)-J(x)$, $d=1052.88986$, $c=48784$. Direct differentiation gives
+\[
+ D'(x)=\frac{dL-c}{L^9}.
+\]
+The unique minimum on $x\ge a$ is $x_*=\exp(c/d)$, with
+$132542007000000000000<x_*<132542008000000000000$.
+For $P_{14}(x)=x\sum_{k=8}^{14} b_kL^{-k}$ the coefficients are
+\begin{center}\small
+\begin{tabular}{rl}\toprule
+$k$ & $b_k$\\\midrule
+8&$52644493/50000$\\
+9&$-252255507/6250$\\
+10&$-2270299563/6250$\\
+11&$-2270299563/625$\\
+12&$-24973295193/625$\\
+13&$-299679542316/625$\\
+14&$-80733369020388084/8576875$\\\bottomrule
+\end{tabular}\end{center}
+In general set $b_8=d$, $b_9=8d-c$, $b_k=(k-1)b_{k-1}$ up to $k=13$, and $b_{14}=13b_{13}/(1-14/41.446)$. Then
+\[
+ P_{14}'-D'=\frac{14b_{14}}{41.446}\frac{L-41.446}{L^{15}}\le0.
+\]
+Consequently $D-P_{14}$ is nondecreasing. Exact comparisons give
+\[
+ D(a)>205187000,\quad P_{14}(a)<-23279000,\quad
+ P_{14}(x_*)>-223385000,
+\]
+so $D(x_*)>5081000$ and $D(x)>5081000$ throughout $x\ge a$. Under the Stage 2 hypotheses this proves
+\[
+ \pi(p)<U_7(p)-5081000,\qquad
+ \pi(p)<U_7(p)-P_{14}(p)-228466000.
+\]
+The corrected gap threshold $p\log p/(U_7(p)-5081000)>H_7(\log p)$ is sufficient; its denominator is positive by the count inequality. This is an absolute margin over this particular series, not a claim of a best-known bound.
+
+Numerically proposed and rigorously certified 45 new upper endpoints for $g=2112,2114,\ldots,2200$ satisfy $g<H_7(\log U_g)$; e.g. $U_{2200}=392171500000000000000$. The 24-term log expansion and factoring powers of 2 produce rational certificates. Together the earlier endpoints yield 64 exact exclusions. Theorem \code{global_gap_2200_from_theta} assumes ChebyshevUpper, AxlerBaseData, C1, MidNoTarget(2200), and WindowExclusions2200. No FKS assumption is used at this stage. The full 45-row table and 64-window table are provided separately from the illustrative numerical roots.
+\section{Stage 6: degree-28 primitive and explicit Chebyshev errors (250 theorems)}
+Extend the preceding recurrence through $k=27$, replacing the final coefficient by $b_{28}=27b_{27}/(1-28/41.446)$. With $P_{28}=x\sum_{k=8}^{28}b_kL^{-k}$ the difference satisfies
+\[
+ P_{28}'-D'=\frac{28b_{28}}{41.446}\frac{L-41.446}{L^{29}}\le0.
+\]
+All 21 exact coefficients appear in \code{primitive6R}. New rational comparisons $D(a)>205188018$, $P_{28}(a)<-23284295$, $P_{28}(x_*)>-223166466$ yield $D(x)>5305840$ for $x\ge a$. Thus $\pi(p)<U_7(p)-5305840$ under Stage 2 inputs. The absolute margin increases by 224840.
+
+Fiori, Kadiri and Swidinsky's explicit supplementary Table 2 \cite{FKSTables,FKS} supplies for $\log x\ge44$ an error $\varepsilon=1.7423\cdot10^{-8}$ in the upper bound $\theta(x)\le(1+\varepsilon)x$. Substituting the improved endpoint term in Abel summation, while retaining the prior integrand envelope, gives
+\begin{align}
+ A_\varepsilon(L)={}&1+\varepsilon+L^{-1}+2L^{-2}+6L^{-3}
+  +24.024334L^{-4}\notag\\
+ &+120.12167L^{-5}+720.73002L^{-6}+6098L^{-7},\notag\\
+ \pi(p)&<pA_\varepsilon(\log p)/\log p-5305840,\quad
+ H_\varepsilon(L)=L^2/A_\varepsilon(L).\label{eq:HFKS}
+\end{align}
+For positive $L$, $H_\varepsilon$ is increasing; for $44\le L\le50$ it exceeds $H_7$ for the stated error. Three new upper endpoints are certified:
+\[
+\begin{array}{c|r}
+ g& U_g\\\hline
+2074&100401040000000000000\\
+2098&130558860000000000000\\
+2200&392169380000000000000
+\end{array}
+\]
+Only these three endpoints are replaced in the 64-window family. The conditional 2200 theorem uses ChebyshevUpper, AxlerBaseData, FKSTheta44, C1, MidNoTarget(2200) and the revised windows. Additionally, \code{gapExclusion_iff_firstGap} proves the equivalence of an exact-gap exclusion to the first occurrence at or above the lower boundary being at least $U_g$, whenever such an occurrence exists. This condition is vacuous for an absent gap; an observed example is not a certificate of first occurrence.
+
+\section{Stage 7: parametric error, exponential test and 2300 windows (384 theorems)}
+For $x>0$ and $\log x\ge d$, let $\operatorname{ThetaTail}(d,\varepsilon)$ mean $\theta(x)\le x(1+\varepsilon)$. The five rows of FKS Table 2 used as external inputs are:
+\[
+\begin{array}{c|ccccc}
+ d&44&45&46&47&48\\\hline
+ \varepsilon&1.7423\cdot10^{-8}&1.1075\cdot10^{-8}&7.0337\cdot10^{-9}&4.4645\cdot10^{-9}&2.8326\cdot10^{-9}
+\end{array}
+\]
+The parametric bound \eqref{eq:HFKS} now holds conditional on ThetaTail, ChebyshevUpper and AxlerBaseData, for $p\ge10^{18}$ and $\log p\ge d$. The exact exponential threshold
+\[
+ E_\varepsilon(L)=e^L(\exp(H_\varepsilon(L)e^{-L})-1)
+\]
+satisfies $E_\varepsilon\ge H_\varepsilon+H_\varepsilon^2/(2e^L)>H_\varepsilon$ for $L>0$, and its gain is below $10^{-9}$ for $L\ge44$. The threshold is strictly increasing in $L$ in its linear form and nonincreasing with the nonnegative error parameter. We certify linear thresholds, not unverified precision from the exponential correction.
+
+The stronger rows 46,47,48 certify all 114 upper endpoints for even gaps 2074--2300 (64 reduced, 50 new). The exact log calculation uses 40 terms and the remainder for $r2^j10^{20}$. The sum of individual window length reductions on the common 64 gaps is $81627340000000000$. The last endpoint is $1124984352720000000000$. The pointwise middle input \code{MidAnalytic(M)} requires $g\le F(\log p)$ only for target gaps $g\le M$ starting in $[P_0,X_0)$. It is implied by MidNoTarget(M). Under ChebyshevUpper, AxlerBaseData, FKSThetaTable, C1, MidAnalytic(2300) and 114 exact exclusions, \code{global_gap_2300_from_table} gives $\Glo(2300)$. The table contains exact endpoint and logarithm certificates plus approximate roots; the absence of gaps is not proved by the certificates.
+
+\section{Stage 8: unified windows starting at \texorpdfstring{$2^{64}$}{2^64} (478 theorems)}
+For each even $g=1924,1926,\ldots,2072$, 75 new upper frontiers satisfy $F(\log U_g)<g<H_\varepsilon(\log U_g)$ and the selected FKS row applies. This proves that prior MidAnalytic implies the corresponding exact exclusion on $[P_0,U_g)$, rather than merely supplying a different sufficient criterion. The last upper endpoint $98220607830000000000$ is strictly below $10^{20}$. The first-occurrence equivalence also applies with lower endpoint $P_0$.
+
+The 75 window lengths sum to $2244717011691783628800$; the comparison baseline is
+\[75(X_0-P_0)=6116494194471783628800.\]
+This yields a reduction of approximately $63.30059442\%$, formally greater than 63 percent. Their union is about 2.18188 percent shorter than the full middle interval. The aggregate counts repeated overlaps; it is not a joint-sieve speedup.
+
+The 114 late windows are retained, now all beginning at $P_0$. Together the 189 windows for 1924--2300 give \code{UnifiedWindows2300}. Conditional on the three analytic/base-data inputs, C1 and these exclusions, \code{global_gap_2300_unified} gives $\Glo(2300)$ with no C2 or separate middle premise. The 75 early exclusions alone give $\Glo(2072)$. Lean verifies implication from the older middle-and-late premises to the unified family, including the uniform middle variant.
+
+\section{Stage 9: reported coverage and the global 2106 criterion (501 theorems)}
+The Prime Gap List Project reports exhaustive analysis to $10^{20}$, attained on 8 May 2026 \cite{PGL}. A specialist first-occurrence table updated 4 December 2026 reports $1.445\times10^{20}$ \cite{PZFirst}; the previous $1.42\times10^{20}$ snapshot is retained. The corresponding records table lists 1724 beginning at $68068810283234182907$ and 1854 beginning at $101412319996363309069$ \cite{PZRecords}. The Kehrig implementation provides additional context for the distributed search \cite{Kehrig}. The initial report does not itself certify the later frontier; no complete raw interval ledger was independently audited. We therefore keep all cap statements explicit.
+
+A gap crossing an exhaustive boundary may be absent from a list limited to pairs wholly below that boundary. Independent recursive Lucas certificates, and a factor for every intermediate composite, verify the following crossing pairs in Python using only integer arithmetic:
+\begin{center}\small
+\begin{tabular}{rrr}\toprule
+$p$ & $q$ & $q-p$\\\midrule
+99999999999999999989&100000000000000000039&50\\
+141999999999999999863&142000000000000000003&140\\
+144499999999999999961&144500000000000000123&162\\\bottomrule
+\end{tabular}\end{center}
+The JSON contains 64 recursive primality certificates. The mathematical transfer lemma \code{cap_of_closed_and_crossing} is Lean-checked; the concrete large primality certificates were independently replayed in Python at Stage 9; Stage 17 subsequently formalizes them in Lean. This addresses the terminal-pair issue without independently validating exhaustive coverage in the interior.
+
+\begin{center}
+\begin{tabular}{lrrl}\toprule
+Reported boundary & Cap & Global gap & Conditional premises\\\midrule
+$10^{20}$ &1724&2072& theta, base, C1, cap\\
+$1.42\times10^{20}$&1854&2104& theta, base, FKS, C1, cap\\
+$1.445\times10^{20}$&1854&2106& theta, base, FKS, C1, cap\\\bottomrule
+\end{tabular}
+\end{center}
+All pairs starting below the relevant boundary satisfy the conjecture under the corresponding input, independently of their gap. At $X_1$ 91 of 189 windows are absorbed, leaving 98; at $X$, 92 are absorbed, leaving 97, for even gaps 2108--2300. The certified upper frontier for 2106 is $142457017360000000000$ and the next frontier for 2108 is $145593515480000000000$. The residual-window sum decreases by approximately $32.9832\%$ counting each gap separately. The 2300 result still requires every residual exact-gap exclusion.
+
+\section{Stage 10: remove FKS from 2106 and introduce a necessary condition (520 theorems)}
+\begin{theorem}[Global bound 2106]\label{thm:2106}
+Under AxlerTail, C1 and $\operatorname{Cap}(X,1854)$, $\Glo(2106)$ holds.
+\end{theorem}
+\begin{proof}
+Below $P_0$ apply C1. For $P_0\le p<X$, the cap and $F(\log P_0)>1922>1854$ imply the inequality. For $p\ge X$, rational certificates give
+$2107.307<F(\log X)<2107.308$; monotonicity and the linear criterion apply to every gap at most 2106.
+\end{proof}
+This is \code{global_gap_2106_axler_only}. The variant \code{global_gap_2106_without_FKS} invokes Stage 2 instead of assuming AxlerTail. At $X$ the approximate values $F=2107.3070556267$, $H_{7.0337\cdot10^{-9}}=2107.3075430549$, and $H_0=2107.3075575504$ demonstrate the small improvement; the exact theorem \code{Eeps_at_1445_lt_2108} shows even the exponential family cannot reach 2108 at this boundary for any $\varepsilon\ge0$. This is a limitation of these sufficient tests, not a limitation of all possible methods.
+
+Let $T(p)=p\log p/\pi(p)$. The elementary inequality $\log(q/p)\ge(q-p)/q$ implies the necessary condition
+\begin{equation}\label{eq:necessary}
+ \mathcal F(p,q)\ \Longrightarrow\ p(q-p)<T(p)q.
+\end{equation}
+Axler's 2018 Theorem 3 \cite{Axler2018}, for $p\ge19033744403$, gives $\pi(p)>p/D_{18}(L)$ where
+\begin{align}
+ D_{18}(L)={}&L-1-1/L-2.85/L^2-13.15/L^3\\
+ &-70.7/L^4-458.7275/L^5-3428.7225/L^6.\notag
+\end{align}
+The denominator is positive on $L\ge44$; $G_{18}(L)=LD_{18}(L)$ is increasing on $L\ge1$, and $T(p)<G_{18}(\log p)$ in range.
+For $Y=145588000000000000000$, Lean verifies $G_{18}(\log Y)<2107.9998$. If $X\le p\le Y$, $g\ge2108$, then
+\[
+ (p-2107.9998)g\ge(p-2107.9998)2108\ge p\cdot2107.9998,
+\]
+contradicting \eqref{eq:necessary}. This establishes that any such pair would violate the conjecture, not that such a pair exists.
+
+Let $U=145593515480000000000$ from Stage 7. With the upper inputs (including FKS for this endpoint), lower input, and coverage, $\Glo(2108)$ is equivalent to absence of exact gap 2108 on $[X,Y]$ and validity for every such pair on $(Y,U)$. The entire window is $U-X=1093515480000000000$ wide; the strip width is $U-Y=5515480000000000$ (about $0.50438\%$). Exclusion of the full window suffices. The failure zone must still be certified gap-free.
+
+\section{Stage 11: uniform two-sided localization through 2300 (632 theorems)}
+Set $\delta=10^{-7}$. For $2108\le g\le2300$, if $G_{18}(\log Y)<g-\delta$, then all consecutive pairs $X\le p\le Y$ with gap $h\ge g$ would violate the conjecture. Indeed
+\[
+ p\delta\ge X\delta=14450000000000>2300^2\ge(g-\delta)g.
+\]
+Writing $c=g-\delta$, this gives $(p-c)g\ge cp$, hence $ph\ge c(p+h)$, contradicting the strict necessary condition when $T<c$.
+Each of 97 failure endpoints $Y_g$ is proposed below the root $G_{18}(\log Y)=g-2\delta$, rounded down to a multiple of $10^9$. For $n=r2^j$, $1\le r<2$, set $u=1-1/r$ and
+\begin{equation}\label{eq:taylor}
+ S_m=\sum_{k=1}^m u^k/k,\qquad R_m=u^{m+1}/(1-u).
+\end{equation}
+The bounds $S_m-R_m\le\log r\le S_m+R_m$ combine with rational bounds on $\log2$. The 40-term certificates verify $G_{18}(b_g)<g-\delta$ for the upper log enclosure $b_g$. Previously certified FKS upper endpoints $U_g$ supply the sufficient zones, with $X<Y_g<U_g$.
+
+Under Stage 11's upper, lower and coverage assumptions, \code{global_2300_iff_two_sided} is an equivalence to the 97 pairs of local conditions (no exact gap in $[X,Y_g]$, valid on $(Y_g,U_g)$). For example:
+\begin{center}\small
+\begin{tabular}{rrr}\toprule
+$g$ & $Y_g$ & $U_g$\\\midrule
+2108&145588451118000000000&145593515480000000000\\
+2300&1124948539579000000000&1124984352720000000000\\\bottomrule
+\end{tabular}\end{center}
+The sum of residual widths is $32922963464160000000000$; strips sum to $1539073064000000000$. Their ratio is approximately $0.004674770744\%$, rigorously less than $1/20000$ as a fraction. Every strip is below 0.5 percent of the corresponding residual, with maximum at 2108 (about 0.463126686 percent). The integer cardinality of each open strip is $U_g-Y_g-1$. All exact widths and log intervals appear in \code{zones_2108_2300.csv}.
+
+\section{Stage 12: both 2024 estimates, 447 gap zones through 3000 (1117 theorems)}
+Axler's 2024 Theorem 3, equation (13) \cite{Axler2024} supplies the lower bound $\pi(p)>p/D_{24}(L)$ for $p\ge1751189194177$, with
+\begin{align}
+ D_{24}(L)={}&L-1-1/L-2.975666/L^2-13.024334/L^3\\
+ &-70.951332/L^4-460.634397856444/L^5\\
+ &-3444.031844143556/L^6.\notag
+\end{align}
+Let $G_{24}(L)=LD_{24}(L)$. For $L\ge44$ the denominator is positive and $G_{24}$ is strictly increasing on $L\ge1$. The paired estimates establish
+\begin{equation}\label{eq:twobounds}
+ F(\log p)<T(p)<G_{24}(\log p)\qquad(p\ge P_0).
+\end{equation}
+Exact algebra yields
+\begin{align*}
+ G_{18}-G_{24}
+ &=\frac{0.125666}{L}-\frac{0.125666}{L^2}
+   +\frac{0.251332}{L^3}+\frac{1.906897856444}{L^4}
+   +\frac{15.309344143556}{L^5},\\
+ G_{24}-F
+ &=\frac{0.048668}{L}-\frac{0.048668}{L^2}
+   +\frac{0.097336}{L^3}+\frac{0.73002}{L^4}
+   +\frac{887.068155856444}{L^5}.
+\end{align*}
+Both differences are positive for $L\ge1$. Thus $F<G_{24}<G_{18}$ on that domain. The updated lower estimate produces a sharper necessary threshold, despite using no FKS estimate on the sufficient side.
+
+\begin{lemma}[Uniform necessary and sufficient zones]\label{lem:zones}
+For $2108\le g\le3000$, assume $X<Y<U$,
+\[
+ G_{24}(\log Y)<g-\delta,\qquad g<F(\log U),\quad\delta=10^{-7}.
+\]
+Under AxlerLower2024, any consecutive pair $X\le p\le Y$ with $q-p\ge g$ violates $\mathcal F(p,q)$. Under AxlerTail, every consecutive pair $p\ge U$ with $q-p\le g$ satisfies $\mathcal F(p,q)$.
+\end{lemma}
+\begin{proof}
+The necessary argument of Stage 11 applies verbatim since $X\delta>3000^2$. The sufficient assertion follows from $q-p\le g<F(\log U)\le F(\log p)$ and the linear criterion.
+\end{proof}
+All even gaps 2108--3000 have certified integer pairs $(Y_g,U_g)$. Candidate roots are obtained for $G_{24}(\log Y)=g-10^{-6}$ and $F(\log U)=g+10^{-6}$, rounded respectively down and up to multiples of $10^9$. Then $m=32$ in \eqref{eq:taylor} certifies the relevant strict inequalities by rational arithmetic. The candidate root calculations use mpmath but the certificate comparisons use Python Fraction and Lean. Fifteen certificate modules contain 447 paired endpoint proofs (894 endpoints). The proof covers the whole infinite analytic tail, not just numerical endpoints.
+
+\begin{theorem}[Exact conditional reduction through 3000]\label{thm:3000}
+Assume AxlerTail, AxlerLower2024, C1 and $\operatorname{Cap}(X,1854)$. Then $\Glo(3000)$ holds if and only if, for every even $g$ in $[2108,3000]$, both conditions hold:
+\begin{enumerate}
+\item No consecutive-prime pair of exact gap $g$ begins at $X\le p\le Y_g$.
+\item Every consecutive-prime pair of exact gap $g$ beginning at $Y_g<p<U_g$ satisfies $\mathcal F(p,q)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Global validity implies (1) by Lemma~\ref{lem:zones} and implies (2) directly. Conversely, Theorem~\ref{thm:2106} handles $g\le2106$, and the coverage inputs handle $p<X$. All remaining primes are odd, so the possible gaps are exactly the 447 even labels represented by the table in Appendix~\ref{app:table}. For each such $g$, condition (1) excludes the first zone, (2) proves the inequality in the strip, and Lemma~\ref{lem:zones} proves it for $p\ge U_g$. This covers every pair.
+\end{proof}
+The Lean theorem \code{global_3000_iff_two_sided} proves this equivalence, and \code{global_3000_from_theta} derives AxlerTail from Stage 2 premises. The smaller analytic input list AxlerTail, C1 and the cap, together with all 447 full-window exclusions on $[X,U_g)$, suffices for $\Glo(3000)$ (\code{global_3000_from_exclusions}); no lower bound or FKS is needed for that implication. The full-window exclusion conditions are sufficient, not necessary. Neither variant proves the exclusions.
+
+\subsection{Quantitative comparison of both localization strategies}
+For the 97 common rows:
+\[
+\begin{array}{lr}
+\text{Stage 11 strip-width sum}&1539073064000000000\\
+\text{Stage 12 strip-width sum}&498326896000000000\\
+\text{Relative reduction}&67.62162189331903\%\ (\text{approx.})
+\end{array}
+\]
+Every old strip shrinks (approximately 67.5962--67.6798 percent reduction). The slight increase of safety endpoints by removing FKS is outweighed by the lower-bound improvement. The new total is strictly below one third of the old.
+
+For all 447 rows the exact sums of $U_g-X$ and $U_g-Y_g$ are respectively
+\[
+ 55432003673754090000000000,\qquad456359350904000000000,
+\]
+with ratio approximately $0.0008232777468949345\%$; exact arithmetic verifies a ratio below $0.001\%$. Every individual strip is below 0.2 percent of the corresponding residual width. Width is an endpoint difference, not integer cardinality; overlaps count separately by gap. These are not percentages of completed verification. The potentially counterexample-producing failure zones still need certified absence.
+
+The first and last rows are
+\begin{center}\footnotesize
+\begin{tabular}{rrr}\toprule
+$g$&$Y_g$&$U_g$\\\midrule
+2108&145592652296000000000&145594289495000000000\\
+3000&1022404995885395000000000&1022413102520053000000000\\\bottomrule
+\end{tabular}\end{center}
+Every intermediate row is printed in Appendix~\ref{app:table}; the exact CSV additionally contains the log brackets, residual widths, integer strip endpoints and comparisons with Stage 11.
+
+\section{Stage 13: direct prime-counting envelope from FKS (1138 declarations)}
+\label{sec:fks}
+Fiori, Kadiri and Swidinsky (FKS) \cite[Corollary 8, Table 4]{FKS} obtain
+\begin{equation}\label{eq:FKS}
+ |\pi(x)-\operatorname{Li}(x)|\le e\frac{x}{\log x},\qquad
+ \log x\ge d,\qquad \operatorname{Li}(x)=\int_2^x\frac{dt}{\log t}.
+\end{equation}
+The normalization of the integral is important. We use $(d,e)=(41,2.0092\cdot10^{-8})$ from the expanded authors' Table 4, printed p.~95 \cite{FKSTables}, and $(46,7.2959\cdot10^{-9})$ from the article's Table 4. These are the two explicit assumptions in \code{FKSPi13}. The additional premise \code{PiBase13} is $\pi(10^{18})=24739954287740860$ \cite{Axler2024,OEISCount}; this count is not recomputed in Lean.
+
+\subsection{Exact derivative and base anchoring}
+Write $a=10^{18}$, $L=\log x$, and
+\begin{align}
+ A_{10}(c,L)&=\sum_{k=0}^{9}\frac{k!}{L^k}+\frac{c}{L^{10}},&
+ P_{10}(c,x)&=\frac{x}{L}A_{10}(c,L),\
+ P_{10}'(c,x)&=\frac1L+\frac{c-3628800}{L^{11}}-\frac{11c}{L^{12}}.
+\end{align}
+The cancellation of adjacent factorial terms follows directly by differentiating $x/L^{k+1}$: its derivative is $L^{-(k+1)}-(k+1)L^{-(k+2)}$. Taking $c_-=3628800$ and $c_+=4959360$, the derivatives of the differences are
+\[
+ (\operatorname{Li}-P_{10}(c_-,\cdot))'=\frac{39916800}{L^{12}},\qquad
+ (P_{10}(c_+,\cdot)-\operatorname{Li})'=\frac{1330560(L-41)}{L^{12}}.
+\]
+Both are nonnegative for $x\ge a$. The rational log certificate
+$41.4465316738928222<\log a<41.4465316738928225$ yields
+$|P_{10}(c_\pm,a)-\pi(a)|\le10^8$. The $d=41$ FKS row implies
+$|\operatorname{Li}(a)-\pi(a)|\le5\cdot10^8$.
+Monotonicity therefore establishes
+\begin{equation}\label{eq:Li13}
+ P_{10}(c_-,x)-6\cdot10^8\le\operatorname{Li}(x)
+ \le P_{10}(c_+,x)+6\cdot10^8\qquad(x\ge a).
+\end{equation}
+This is \code{Li13_bracket}, with no numerical integration of $\operatorname{Li}$ needed.
+
+\subsection{A uniform two-sided envelope}
+For $x\ge X=144500000000000000000$, $L\ge46$ and $x/L\ge3\cdot10^{18}$. The latter follows using $\log(x/X)\le x/X-1$ and $\log X<47$. Put
+\[
+ A(L)=\sum_{k=0}^{10}\frac{k!}{L^k},\qquad H_e(L)=\frac{L^2}{A(L)+e}.
+\]
+The normalized additive base error is at most $2\cdot10^{-10}$ and the difference between the two series is $1330560/L^{10}\le4\cdot10^{-11}$. Consequently the theorem \code{pi13_bracket} gives
+\begin{equation}\label{eq:pi13}
+ \frac{x}{L}(A(L)-8\cdot10^{-9})\le\pi(x)\le
+ \frac{x}{L}(A(L)+8\cdot10^{-9}).
+\end{equation}
+For $e>-1$ and $L>0$, $H_e$ is strictly increasing because its positive denominator is nonincreasing and $L^2$ increases. Taking reciprocals yields
+\begin{equation}\label{eq:H13}
+ H_{8\cdot10^{-9}}(\log p)\le T(p)\le H_{-8\cdot10^{-9}}(\log p).
+\end{equation}
+At $X$ the respective approximate thresholds are $2107.307553110091$ and $2107.307586083898$; Lean certifies the lower one exceeds 2107 and the upper one is below 2108. For $2108\le g\le3000$ the sufficient failure comparison
+$H_{-8\cdot10^{-9}}(\log Y)<g-10^{-7}$ implies failure for hypothetical exact or larger gaps over $[X,Y]$ as in Stage 12; $g\le H_{8\cdot10^{-9}}(\log U)$ gives the safe tail. We propose roots with margins $10^{-6}$ and use 65-digit arithmetic only to find candidates, then 32-term exact rational log bounds to certify every endpoint, including nesting within Stage 12. Five pairs ($2108,2200,2300,2500,3000$) were individually Lean-checked in this stage; the other 442 were rationally checked in Python. Later stages formalize a refined complete family.
+
+\begin{center}\small
+\begin{tabular}{rrr}\toprule
+$g$&$Y$&$U$\\\midrule
+2108&145593445662000000000&145593501114000000000\\
+2200&392169044391000000000&392169196686000000000\\
+2300&1124983923324000000000&1124984369166000000000\\
+2500&8661278190198000000000&8661281756916000000000\\
+3000&1022408823496744000000000&1022409281796901000000000\\\bottomrule
+\end{tabular}\end{center}
+The sum of the 447 widths is $24463654014000000000$ (a $94.6393880249\%$ reduction against Stage 12). Every row shrinks by at least $94.3466040307\%$. The sum of $U-X$ equals $55431787952598838000000000$; the width ratio is approximately $0.0000441328972374\%$. The largest individual ratio is about $0.00507105107531\%$. These are width comparisons, not search completion rates.
+
+\section{Stage 14: strict rational logarithm sandwiches (1159 declarations)}
+For $p,g>0$ define $M(p,g)=p\log(1+g/p)$. By \eqref{eq:exact}, $\mathcal F(p,q)$ is equivalent to $M(p,g)<T(p)$. For $t>0$,
+\begin{equation}\label{eq:log14}
+ \frac{2t}{2+t}<\log(1+t)<\frac{t(2+t)}{2(1+t)}.
+\end{equation}
+The differences from the lower and upper bounds vanish at zero and have positive derivatives $t^2/((1+t)(2+t)^2)$ and $t^2/(2(1+t)^2)$ respectively. The formal proof uses strict monotonicity from positive derivatives. Thus, setting
+\[
+ M_-(p,g)=\frac{2pg}{2p+g},\qquad
+ M_+(p,g)=\frac{g(2p+g)}{2(p+g)},
+\]
+we have $M_-<M<M_+$, and exact identities
+\begin{align}
+ g-M_-&=\frac{g^2}{2p+g},&g-M_+&=\frac{g^2}{2(p+g)},\
+ M_+-M_-&=\frac{g^3}{2(p+g)(2p+g)}.
+\end{align}
+When $p\ge X$ and $0<g\le3000$, these give $0<g-M<3.2\cdot10^{-14}$ and $M_+-M_-<3.3\cdot10^{-31}$. All identities and bounds are formalized. Equality in either comparison $M_+\le H_{8\cdot10^{-9}}$ or $H_{-8\cdot10^{-9}}\le M_-$ is allowed due to the strict bounds on $M$.
+
+Because $M_-$ is nondecreasing separately in $p,g$, and $H_e$ increases, the failure condition $H_{-8\cdot10^{-9}}(\log Y)\le M_-(X,g)$ works uniformly on $[X,Y]$ for actual gaps at least $g$. On the safe tail we require more than monotonicity of both functions. For $b\ge a\ge46$ and $0\le e\le8\cdot10^{-9}$,
+\begin{equation}\label{eq:increment}
+ H_e(b)-H_e(a)\ge b-a.
+\end{equation}
+Indeed $A(a)+e<2$, and $H_e(b)-H_e(a)\ge (b^2-a^2)/(A(a)+e)\ge b-a$. Meanwhile
+\begin{equation}\label{eq:MUincrement}
+ M_+(p,g)-M_+(U,g)=\frac{g^2(p-U)}{2(U+g)(p+g)}
+ \le\frac{p-U}{p}\le\log p-\log U
+\end{equation}
+for $p\ge U\ge X$ and $0\le g\le3000$. Hence a safety comparison at $U$ holds throughout its infinite tail. Named lemmas include \code{uniform_log_safety14} and \code{safe_zone_MU14}.
+
+The five refined pairs use 75-digit candidate computation, offset $10^{-9}$, outward integer rounding to multiples of $10^6$, and 40-term rational log intervals. All five are Lean-certified.
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+$g$&$Y$&$U$&Reduction (\%)\\\midrule
+2108&145593447245513000000&145593499529920000000&5.7123\\
+2200&392169048566589000000&392169192510821000000&5.4833\\
+2300&1124983935038237000000&1124984357451879000000&5.2549\\
+2500&8661278276700899000000&8661281670412965000000&4.8506\\
+3000&1022408832818551865000000&1022409272475089054000000&4.0680\\\bottomrule
+\end{tabular}\end{center}
+The aggregate five-sample width decreases from $462520464000000000$ to $443668891536000000$ (about $4.0758353265\%$). Most improvement here comes from finer endpoint certification and smaller numerical proposal margins, rather than the tiny rational gap correction alone.
+
+\section{Stage 15: variable-error certificates for all 447 gaps (1658 declarations)}
+For $x\ge X$ and $\log x\ge d\ge46$, combine \eqref{eq:Li13} with a supplied FKS tail $(d,e)$:
+\begin{equation}\label{eq:pi15}
+ \frac{x}{L}(A(L)-E)\le\pi(x)\le\frac{x}{L}(A(L)+E),
+ \qquad E=e+2.4\cdot10^{-10}.
+\end{equation}
+Together with $E\le8\cdot10^{-9}$ this proves $H_E(\log p)\le T(p)\le H_{-E}(\log p)$. The analytic inputs are ordinary propositions named \code{FKS15}, \code{FKSPi13}, \code{PiBase13}. All relevant FKS coefficients are reproduced below and in the source ledger.
+
+\begin{center}\small
+\begin{tabular}{rr@{\qquad}rr@{\qquad}rr}\toprule
+$d$&$e$&$d$&$e$&$d$&$e$\\\midrule
+46&$7.2959\cdot10^{-9}$&54&$1.8753\cdot10^{-10}$&62&$6.0325\cdot10^{-12}$\\
+47&$4.6388\cdot10^{-9}$&55&$1.1785\cdot10^{-10}$&63&$4.5827\cdot10^{-12}$\\
+48&$2.9451\cdot10^{-9}$&56&$7.4191\cdot10^{-11}$&64&$3.6978\cdot10^{-12}$\\
+49&$1.8680\cdot10^{-9}$&57&$4.6692\cdot10^{-11}$&70&$2.3427\cdot10^{-12}$\\
+50&$1.1785\cdot10^{-9}$&58&$2.9380\cdot10^{-11}$&100&$2.0339\cdot10^{-12}$\\
+51&$7.4479\cdot10^{-10}$&59&$1.8774\cdot10^{-11}$&300&$1.6997\cdot10^{-12}$\\
+52&$4.7046\cdot10^{-10}$&60&$1.2330\cdot10^{-11}$&400&$1.6609\cdot10^{-12}$\\
+53&$2.9707\cdot10^{-10}$&61&$8.4134\cdot10^{-12}$&&\\\bottomrule
+\end{tabular}\end{center}
+Stage 15 uses 46--55; Stage 16 uses 55--64, 70, 100, 300, 400. The 64 row is included in the hypothesis but not used by the new individual certificates. Source: FKS Table 4 \cite{FKS}.
+
+\begin{proposition}[Bridge, failure and safety certificate]\label{prop:cert}
+Choose a target $g>0$, $X\le Y<U$ and a valid $(d,e)$; assume $E=e+2.4\cdot10^{-10}\le8\cdot10^{-9}$ and $g\le3000$. Check
+\begin{align}
+ H_{-8\cdot10^{-9}}(d)&\le M_-(X,g),\
+ H_{-E}(\log Y)&\le M_-(X,g),\
+ d&\le\log U,\
+ M_+(U,g)&\le H_E(\log U).
+\end{align}
+Then, under the stated FKS and base-count premises, any consecutive pair beginning in $[X,Y]$ whose gap is at least $g$ violates the conjecture. Every pair beginning at $p\ge U$ whose gap is at most $g$ satisfies it.
+\end{proposition}
+\begin{proof}
+If $\log p<d$, use the fixed-error bound \eqref{eq:H13} and the first comparison (the bridge); otherwise use the refined upper bound on $T$ and the second comparison. Thus $T(p)\le M_-(X,g)\le M_-(p,q-p)<M(p,q-p)$. For $p\ge U$, the domain condition permits the new bound, and \eqref{eq:increment}--\eqref{eq:MUincrement} yield $M_+(p,g)\le H_E(\log p)$. Monotonicity in the gap and the strict logarithm sandwich establish safety.
+\end{proof}
+The bridge prevents applying an FKS tail below its stated range. The new certificates use the grid $N=r(k/8)2^j$, $j=\lfloor\log_2N\rfloor$, $k\in\{8,\ldots,15\}$, $1\le r<1+1/k$. For $z=1-1/r$ take $S=\sum_{i=1}^{14}z^i/i$ with remainder bounded by $z^{15}/(1-z)$. Logs of $k/8$ are certified once via 50 terms, $\log 2$ via its established rational interval, and the sums are rounded outwards to 13 decimal places. The 75-digit roots merely propose integers (offset $10^{-9}$, rounded down/up to multiples of $10^6$); all comparisons are rationally checked and Lean-verified. All 447 rows are nested in Stage 13.
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+$g$&$d$&$Y$&$U$\\\midrule
+2108&46&145593448761995000000&145593498013437000000\\
+2200&47&392169076644875000000&392169164432526000000\\
+2300&48&1124984062148629000000&1124984230341455000000\\
+2500&50&8661279672611752000000&8661280274501796000000\\
+3000&55&1022409042804690163000000&1022409062488904414000000\\\bottomrule
+\end{tabular}\end{center}
+Exact width sum and residual-length sum, respectively, are\[1386245951040000000,\qquad 55431776413893473647000000.\] Reductions are $94.33344687491623\%$ against Stage 13 and $99.69623807460196\%$ against Stage 12; Stage 12 widths total roughly 329.205 times the Stage 15 widths. Every individual reduction against Stage 13 is at least $11.057789\%$. The width ratio is about $0.000002500814588169\%$. The theorem \code{global3000_iff15} replaces the earlier strip family by these 447 pairs, conditional on AxlerTail, C1, Coverage1445 and the named FKS and count inputs. Full-window absence is sufficient via \code{global3000_from_exclusions15}; the exclusions have not been carried out. 
+
+\section{Stage 16: extension to 4000 and arbitrary fixed gaps (2217 declarations)}
+The restriction $g\le3000$ in the uniform comparison may be replaced by $g^2\le2U$. Indeed for $p\ge U\ge X$,
+\[
+ g^2p\le2Up\le2(U+g)(p+g),
+\]
+which gives \eqref{eq:MUincrement}. With \eqref{eq:increment}, this proves the general uniform safety implication. Also $A(\log p)+8\cdot10^{-9}\le2$ for $p\ge X$. Consequently
+\begin{equation}\label{eq:arbitrarygap}
+ g\le\tfrac12(\log p)^2\quad\Longrightarrow\quad\mathcal F(p,q);
+ \qquad
+ p\ge\max(X,\exp\sqrt{2G}),\quad g\le G
+ \quad\Longrightarrow\quad\mathcal F(p,q).
+\end{equation}
+These theorems assume the two FKS base tails and count; they prove an analytic safe tail for any fixed $G$, not for all variable gaps.
+
+For $\log x\ge55$, $\log(10^{23})<54$ implies $x\ge10^{23}$. The bound $\log(x/10^{23})\le x/10^{23}-1$ gives $x/\log x\ge10^{21}$. Thus the normalized base error is at most $6\cdot10^{-13}$, and $1330560/55^{10}<5.4\cdot10^{-12}$. The new uniform estimate, in the form \eqref{eq:pi15}, takes
+\[
+ E=e+6\cdot10^{-12}\qquad(\log x\ge d\ge55).
+\]
+The additive overhead is 40 times smaller, not the complete FKS error. Theorems \code{pi16_bracket}, \code{T16_bracket}, \code{uniform_log_safety16} and \code{safe_zone16} prove these claims. Proposition~\ref{prop:cert} now applies with $g^2\le2U$ and this refined $E$. We obtain 500 new pairs for even $g=3002,\ldots,4000$, and four isolated examples. The endpoints are proposed at 75 digits using offsets $10^{-9}$ (continuous range) and $10^{-8}$ (isolated gaps); they are rounded outwards to multiples of $10^{\max(6,\lfloor\log_{10}Y\rfloor-20)}$, then certified by the Stage 15 grid and exact rational comparisons. Every pair is Lean-checked.
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+$g$&$d$&$Y$&$U$\\\midrule
+3002&55&1041239529666814189000000&1041239536619666953000000\\
+3200&57&6159842809324187335000000&6159842827462284227000000\\
+3500&59&82251196238040267471000000&82251196357902765258000000\\
+4000&63&4884352231415412295600000000&4884352234709103869750000000\\\bottomrule
+\end{tabular}\end{center}
+\begin{center}\small
+\begin{tabular}{rrrr}\toprule
+Isolated $g$&$d$&Approximate $Y$&Approximate $U$\\\midrule
+5000&70&$8.51884765718761\cdot10^{30}$&$8.51884766334536\cdot10^{30}$\\
+10000&100&$4.46043746971838\cdot10^{43}$&$4.46043747371162\cdot10^{43}$\\
+100000&300&$3.58084883630522\cdot10^{137}$&$3.58084884510985\cdot10^{137}$\\
+180000&400&$2.97395627482231\cdot10^{184}$&$2.97395628453604\cdot10^{184}$\\\bottomrule
+\end{tabular}\end{center}
+The exact integers for the four isolated samples are in the supplementary source and CSV; no coverage for intervening gap sizes is inferred. For 500 new continuous rows, $\sum(U-Y)=232594441789237000000$ and $\sum(U-X)=306474616696258706778671000000$, ratio about $7.589354195024805\cdot10^{-8}\%$. For the combined 947 continuous rows the corresponding sums are
+\[
+ 233980687740277000000,\qquad 306530048472672600252318000000
+\]
+and ratio $7.633205583143232\cdot10^{-8}\%$. The combined absolute width is larger than that of Stage 15 because the gap range expands. All reported ratios count interval overlap separately by gap; they are neither proportions of checked primes nor probabilities of a counterexample.
+
+\begin{theorem}[Exact conditional reduction through 4000]\label{thm:4000}
+Assume AxlerTail, C1, Coverage1445, FKSPi13, PiBase13, FKS15 and FKS16. Then $\Glo(4000)$ is equivalent to the conjunction, for each of the 947 even gaps $g=2108,2110,\ldots,4000$, of:
+\begin{enumerate}
+\item no consecutive-prime pair of exact gap $g$ begins in $[X,Y_g]$;
+\item every consecutive-prime pair of exact gap $g$ beginning in $(Y_g,U_g)$ satisfies Firoozbakht's inequality.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:2106} handles all smaller gaps and the coverage inputs handle pairs below $X$. Above $X$ both primes are odd. For remaining exact gaps, Proposition~\ref{prop:cert} and its Stage 16 extension give failure in the first zone and safety in the tail. Global validity forces the pair of finite conditions; conversely they cover the remaining cases. The table is exhaustive over the stated gap labels, and the four isolated examples are separate.
+\end{proof}
+Lean theorem \code{global4000_iff16} checks the entire logical reduction; \code{all_certificates15} and \code{all_certificates16} aggregate the row proofs. The 4000 result is an equivalence, not proof that all 947 absence statements hold.
+
+\section{Stage 17: independent audit and boundary-crossing formalization (2295 declarations)}
+\subsection{Audit of external sources and assumptions}
+The direct transfer \code{axlerTail_of_published_bound17} from Axler's published theorem eliminates earlier Chebyshev and base-theta inputs from the headline. The expanded FKS table citation for $d=41$ is distinguished from the published article table, which begins at $d=44$. The $d=46$ and all Stage 15--16 constants were checked against the article. The coverage to $10^{20}$ reported by the Prime Gap List Project is distinguished from the specialist site's reported $1.445\cdot10^{20}$ boundary. No raw complete interval ledger was independently obtained.
+
+\subsection{Unconditional formal proof of the three boundary pairs}
+Stage 9's Python certificate is now reproduced in Lean. For each natural $n>2$, factor $n-1=\prod_i r_i^{e_i}$, with all $r_i$ prime by recursively checked certificates. A Lucas witness $a$ satisfies
+\[
+ a^{n-1}\equiv1\pmod n,\qquad
+ a^{(n-1)/r_i}\not\equiv1\pmod n\quad\text{for every }i.
+\]
+The Mathlib theorem \code{lucas_primality} establishes primality; modular exponentiation uses \code{reduce_mod_char}, not expansion of enormous integers, and ordinary \code{decide} on the reduced numeral inequalities. For all 49+139+161=349 integers between the three pairs in Stage 9, the supplied proper divisor proves non-primality. In total 64 recursive primes, including the six endpoints and 2, are proved. Hence each crossing pair is genuinely consecutive, independently of the coverage premise.
+
+Define $\operatorname{ClosedCap}(Z,M)$ on consecutive pairs by $P_0\le p$ and $q\le Z\Rightarrow q-p\le M$ (with both conditions understood as premises). Any pair crossing $Z$ must be the certified crossing pair, whose gap is below the corresponding cap. Thus the lemmas \code{cap17_0}, \code{cap17_1}, \code{cap17_2} transfer ClosedCap to Cap. In particular the following precise headline is checked:
+\begin{theorem}[Global criterion with the published upper estimate and closed-pair coverage]\label{thm:headline}
+Assume AxlerBound, C1 and $\operatorname{ClosedCap}(X,1854)$. Then $\Glo(2106)$ holds, and every consecutive-prime pair beginning at $p<X$ satisfies Firoozbakht's inequality regardless of its gap.
+\end{theorem}
+This follows from the unconditional crossing theorem, Stage 10 and the verified ordinary implication from AxlerBound to AxlerTail. The named Lean results are \code{global2106_closed17} and \code{all_pairs_below1445_closed17}. The analogous 4000 reduction, \code{global4000_closed17}, replaces AxlerTail by AxlerBound and Coverage1445 by ClosedCap. The external coverage and prime-counting estimates are still logical premises. Neither boundary certification nor formal compilation supplies a complete exhaustive prime-gap sieve.
+
+\subsection{Independent numerical verification}
+Every paired certificate in the 947-gap family plus the four isolated examples is independently replayed using only Python exact rational arithmetic, with a different logarithm identity. For $1\le r\le2$, put $z=(r-1)/(r+1)\in[0,1/3]$. Then
+\[
+ \log r=2\sum_{k=0}^{N-1}\frac{z^{2k+1}}{2k+1}+R_N,
+ \quad 0\le R_N\le \frac{2z^{2N+1}}{(2N+1)(1-z^2)}.
+\]
+For $N=24$, applying this to $r=n/2^j$ and 2 gives a second rigorous interval for $\log n$. All 1902 log enclosures, both rational comparisons per row, order, domain, bridge, coefficients and $g^2\le2U$ passed. This is distinct from the generator's floating-point candidate roots and from the Lean certificate arithmetic. The integer strip consists of $Y+1,\ldots,U-1$, cardinality $U-Y-1$, whereas $U-Y$ is the width. Full scripts, exact inputs, prior checkpoints, logs and source ledger accompany this paper.
+
+\section{Research comparison, verification status and reproducibility}
+\begin{center}\small
+\begin{tabular}{@{}p{.19\linewidth}p{.22\linewidth}p{.52\linewidth}@{}}\toprule
+Work&Threshold&Scope\\\midrule
+Kourbatov (2015, 2023)&$4\times10^{18}$; $2^{64}$; $g<1920$&Reported finite verification; global exclusion through even gap 1918.\\
+Visser (2019)&$2^{64}$&Finite verification; also Nicholson and Farhadian conjectures.\\
+Version 1 (2026)&2072&Conditional global gap criterion with $10^{20}$ starting-prime coverage.\\
+Baseline audit&1922&Conditional on AxlerTail and C1 alone.\\
+Stages 9--10&2106&Conditional global result with the later reported cap; FKS eliminated in Stage 10.\\
+Stages 11--12&2300, 3000&Exact conditional reduction, respectively 97 and 447 pairs of local conditions.\\
+Stages 13--15&3000&Refined count envelope and complete 447-row replacement table.\\
+Stages 16--17&4000&947-pair conditional equivalence; four isolated larger gaps; published-input transfer and certified boundary pairs.\\\bottomrule
+\end{tabular}
+\end{center}
+The reduction thresholds are not interchangeable with a verified range or proof of all gaps up to 4000. No new sieve through any residual interval is claimed. The paper's best global criterion is 2106 under its explicitly stated premises. New results must be assessed against the literature before claiming priority. The FKS estimates \cite{FKS,FKSTables} furnish the refined conditional framework; RH-conditional bounds are not substituted into the unconditional analytic route.
+
+\subsection{Declaration counts and archived sources}
+\begin{center}
+\begin{tabular}{r r r l}\toprule
+Stage&New&Total&Principal contribution\\\midrule
+Baseline&34&34&Original 2072 formalization\\
+1&29&63&Differential audit\\
+2&28&91&Abel and Axler tail reconstruction\\
+3&22&113&13 root brackets\\
+4&39&152&Comparisons and 2110 windows\\
+5&74&226&Primitive margin, 2200 windows\\
+6&24&250&Degree 28, FKS\\
+7&134&384&Parametric bounds, 2300 windows\\
+8&94&478&189 unified windows\\
+9&23&501&Reported coverage and terminal checks\\
+10&19&520&2106 without FKS, necessary inequality\\
+11&112&632&97 two-sided zones\\
+12&485&1117&447 paired endpoint certificates\\
+13&21&1138&Direct FKS envelope; 5 samples in Lean\\
+14&21&1159&Strict logarithmic sandwich; 5 refined samples\\
+15&499&1658&447 refined paired endpoint certificates\\
+16&559&2217&500 new gap pairs and 4 isolated pairs\\
+17&78&2295&Boundary pairs, source and numerical audit\\
+18&0&2295&Full reproducibility audit (no new theorems)\\\bottomrule
+\end{tabular}
+\end{center}
+The cumulative project targets Lean 4.19.0 and Mathlib v4.19.0, pinned to commit:
+\begin{center}\texttt{c44e0c8ee63ca166450922a373c7409c5d26b00b}\end{center}
+
+The source inventory contains 2295 named theorem declarations, including auxiliary lemmas and certificates, not 2295 independent research discoveries. There are no new axiom declarations or proof placeholders. The external assumptions are regular arguments to the respective theorems. The complete index lists every theorem, module and source line.
+
+\subsection{Stage 18: clean rebuild and final reproduction}
+All 117 cumulative source modules were rebuilt in a fresh project-specific object directory, followed by the independent Stage18Audit module (118 modules in total). The runtime was Lean 4.19.0 and the dependency cache was the pinned Mathlib commit above. The shared traversal of the kernel environment used Lean's own CollectAxioms algorithm for all 2295 indexed theorem roots, confirming their existence and finding only \code{propext}, \code{Quot.sound} and \code{Classical.choice}. The final rebuild log, all module logs, audit source and results are preserved. A scheduler restart increased the parallelism; only successfully rebuilt objects from this same clean directory were retained, not earlier-stage compiled objects. The independent rational and manuscript-table tests were also replayed from the release source. No failure or additional axiom was reported in the final build.
+
+The source-only archive is authoritative, and the technical supplement is a readable rendering of the research record. The pinned setup uses the following public commands from the \code{lean/} directory:
+\begin{verbatim}
+lake update
+lake exe cache get
+lake build
+lake env lean Stage18Audit.lean
+python3 boundary_certificates.py
+python3 audit_stage17.py
+\end{verbatim}
+The candidate generators require Python and mpmath; boundary verification and the independent rational audit require only the Python standard library. The final audit uses previously cached pinned Mathlib dependencies, not prebuilt project proof modules. All underlying source, logs and exact integer data are archived. Machine checking the implications does not itself re-prove FKS, Axler or the exhaustive external interval computation.
+
+\section{Conclusion}
+The 17 research stages and final audit preserve the original 2072 criterion, establish the conditional global criterion for gaps through 2106 on an explicit published-analytic and reported-computational foundation, and reduce a prospective result through 4000 to 947 precisely bounded pairs of finite conditions. At the three boundaries the crossing pairs are formally proved consecutive. Large isolated gaps additionally have certified thresholds; beyond the stated continuous range these are examples only. The largest gap-size cutoff established under the reported coverage remains 2106. Exact exclusions and residual-strip checks are still needed for a 4000 verification. The original conjecture remains open. We provide an auditable mathematical and formal research record, not a claim of a complete proof, priority, or independent exhaustive prime-gap search.
+
+\appendix
+\section{Stage 12 historical family of 447 certified endpoint pairs}\label{app:table}
+All endpoints in this historical table are exact integers. For the Stage 12 analytic assumptions, the starting prime must be excluded from the failure zone $[X,Y_g]$ if the gap is exactly $g$, directly tested on $(Y_g,U_g)$, and is analytically safe on $[U_g,\infty)$ under the specified bound. The supplementary CSV preserves every additional numerical column.
+\begingroup\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{rrr}
+\toprule
+$g$ & $Y_g$ (failure end, inclusive)& $U_g$ (safe start, inclusive)\\\midrule
+\endfirsthead
+\toprule $g$&$Y_g$&$U_g$\\\midrule\endhead
+\bottomrule\endfoot
+2108 & 145592652296000000000 & 145594289495000000000\\
+2110 & 148796653172000000000 & 148798324828000000000\\
+2112 & 152069595878000000000 & 152071302700000000000\\
+2114 & 155412930928000000000 & 155414673640000000000\\
+2116 & 158828138678000000000 & 158829918018000000000\\
+2118 & 162316729925000000000 & 162318546645000000000\\
+2120 & 165880246522000000000 & 165882101391000000000\\
+2122 & 169520262000000000000 & 169522155800000000000\\
+2124 & 173238382204000000000 & 173240315735000000000\\
+2126 & 177036245944000000000 & 177038220021000000000\\
+2128 & 180915525657000000000 & 180917541112000000000\\
+2130 & 184877928079000000000 & 184879985759000000000\\
+2132 & 188925194935000000000 & 188927295706000000000\\
+2134 & 193059103641000000000 & 193061248385000000000\\
+2136 & 197281468016000000000 & 197283657634000000000\\
+2138 & 201594139016000000000 & 201596374426000000000\\
+2140 & 205999005475000000000 & 206001287612000000000\\
+2142 & 210497994860000000000 & 210500324681000000000\\
+2144 & 215093074051000000000 & 215095452530000000000\\
+2146 & 219786250123000000000 & 219788678254000000000\\
+2148 & 224579571152000000000 & 224582049948000000000\\
+2150 & 229475127033000000000 & 229477657529000000000\\
+2152 & 234475050318000000000 & 234477633569000000000\\
+2154 & 239581517064000000000 & 239584154144000000000\\
+2156 & 244796747703000000000 & 244799439710000000000\\
+2158 & 250123007925000000000 & 250125755979000000000\\
+2160 & 255562609586000000000 & 255565414827000000000\\
+2162 & 261117911619000000000 & 261120775212000000000\\
+2164 & 266791320982000000000 & 266794244112000000000\\
+2166 & 272585293603000000000 & 272588277483000000000\\
+2168 & 278502335366000000000 & 278505381231000000000\\
+2170 & 284545003097000000000 & 284548112206000000000\\
+2172 & 290715905580000000000 & 290719079217000000000\\
+2174 & 297017704589000000000 & 297020944064000000000\\
+2176 & 303453115941000000000 & 303456422591000000000\\
+2178 & 310024910571000000000 & 310028285757000000000\\
+2180 & 316735915623000000000 & 316739360736000000000\\
+2182 & 323589015567000000000 & 323592532024000000000\\
+2184 & 330587153338000000000 & 330590742584000000000\\
+2186 & 337733331493000000000 & 337736995002000000000\\
+2188 & 345030613391000000000 & 345034352666000000000\\
+2190 & 352482124403000000000 & 352485940976000000000\\
+2192 & 360091053133000000000 & 360094948568000000000\\
+2194 & 367860652675000000000 & 367864628567000000000\\
+2196 & 375794241887000000000 & 375798299861000000000\\
+2198 & 383895206691000000000 & 383899348405000000000\\
+2200 & 392167001402000000000 & 392171228546000000000\\
+2202 & 400613150073000000000 & 400617464372000000000\\
+2204 & 409237247880000000000 & 409241651090000000000\\
+2206 & 418042962520000000000 & 418047456435000000000\\
+2208 & 427034035646000000000 & 427038622095000000000\\
+2210 & 436214284327000000000 & 436218965172000000000\\
+2212 & 445587602528000000000 & 445592379672000000000\\
+2214 & 455157962637000000000 & 455162838016000000000\\
+2216 & 464929416998000000000 & 464934392590000000000\\
+2218 & 474906099496000000000 & 474911177315000000000\\
+2220 & 485092227155000000000 & 485097409257000000000\\
+2222 & 495492101778000000000 & 495497390259000000000\\
+2224 & 506110111613000000000 & 506115508609000000000\\
+2226 & 516950733055000000000 & 516956240745000000000\\
+2228 & 528018532373000000000 & 528024152978000000000\\
+2230 & 539318167482000000000 & 539323903267000000000\\
+2232 & 550854389739000000000 & 550860243013000000000\\
+2234 & 562632045776000000000 & 562638018895000000000\\
+2236 & 574656079375000000000 & 574662174739000000000\\
+2238 & 586931533368000000000 & 586937753425000000000\\
+2240 & 599463551579000000000 & 599469898825000000000\\
+2242 & 612257380807000000000 & 612263857788000000000\\
+2244 & 625318372840000000000 & 625324982150000000000\\
+2246 & 638651986513000000000 & 638658730797000000000\\
+2248 & 652263789799000000000 & 652270671756000000000\\
+2250 & 666159461951000000000 & 666166484329000000000\\
+2252 & 680344795670000000000 & 680351961274000000000\\
+2254 & 694825699331000000000 & 694833011019000000000\\
+2256 & 709608199236000000000 & 709615659923000000000\\
+2258 & 724698441924000000000 & 724706054581000000000\\
+2260 & 740102696514000000000 & 740110464170000000000\\
+2262 & 755827357097000000000 & 755835282841000000000\\
+2264 & 771878945179000000000 & 771887032159000000000\\
+2266 & 788264112160000000000 & 788272363586000000000\\
+2268 & 804989641869000000000 & 804998061014000000000\\
+2270 & 822062453144000000000 & 822071043345000000000\\
+2272 & 839489602462000000000 & 839498367119000000000\\
+2274 & 857278286616000000000 & 857287229197000000000\\
+2276 & 875435845450000000000 & 875444969489000000000\\
+2278 & 893969764636000000000 & 893979073737000000000\\
+2280 & 912887678517000000000 & 912897176354000000000\\
+2282 & 932197372991000000000 & 932207063309000000000\\
+2284 & 951906788456000000000 & 951916675072000000000\\
+2286 & 972024022814000000000 & 972034109620000000000\\
+2288 & 992557334526000000000 & 992567625490000000000\\
+2290 & 1013515145728000000000 & 1013525644895000000000\\
+2292 & 1034906045409000000000 & 1034916756900000000000\\
+2294 & 1056738792640000000000 & 1056749720659000000000\\
+2296 & 1079022319877000000000 & 1079033468707000000000\\
+2298 & 1101765736317000000000 & 1101777110325000000000\\
+2300 & 1124978331321000000000 & 1124989934960000000000\\
+2302 & 1148669577903000000000 & 1148681415710000000000\\
+2304 & 1172849136283000000000 & 1172861212883000000000\\
+2306 & 1197526857508000000000 & 1197539177616000000000\\
+2308 & 1222712787143000000000 & 1222725355566000000000\\
+2310 & 1248417169030000000000 & 1248429990665000000000\\
+2312 & 1274650449116000000000 & 1274663528958000000000\\
+2314 & 1301423279362000000000 & 1301436622501000000000\\
+2316 & 1328746521714000000000 & 1328760133338000000000\\
+2318 & 1356631252160000000000 & 1356645137557000000000\\
+2320 & 1385088764856000000000 & 1385102929416000000000\\
+2322 & 1414130576332000000000 & 1414145025549000000000\\
+2324 & 1443768429779000000000 & 1443783169253000000000\\
+2326 & 1474014299419000000000 & 1474029334857000000000\\
+2328 & 1504880394947000000000 & 1504895732168000000000\\
+2330 & 1536379166072000000000 & 1536394811005000000000\\
+2332 & 1568523307131000000000 & 1568539265819000000000\\
+2334 & 1601325761796000000000 & 1601342040399000000000\\
+2336 & 1634799727866000000000 & 1634816332663000000000\\
+2338 & 1668958662156000000000 & 1668975599545000000000\\
+2340 & 1703816285470000000000 & 1703833561973000000000\\
+2342 & 1739386587671000000000 & 1739404209935000000000\\
+2344 & 1775683832847000000000 & 1775701807646000000000\\
+2346 & 1812722564574000000000 & 1812740898813000000000\\
+2348 & 1850517611278000000000 & 1850536311993000000000\\
+2350 & 1889084091693000000000 & 1889103166056000000000\\
+2352 & 1928437420429000000000 & 1928456875750000000000\\
+2354 & 1968593313641000000000 & 1968613157368000000000\\
+2356 & 2009567794803000000000 & 2009588034528000000000\\
+2358 & 2051377200591000000000 & 2051397844051000000000\\
+2360 & 2094038186878000000000 & 2094059241958000000000\\
+2362 & 2137567734841000000000 & 2137589209577000000000\\
+2364 & 2181983157179000000000 & 2182005059759000000000\\
+2366 & 2227302104452000000000 & 2227324443223000000000\\
+2368 & 2273542571535000000000 & 2273565355001000000000\\
+2370 & 2320722904196000000000 & 2320746141026000000000\\
+2372 & 2368861805796000000000 & 2368885504822000000000\\
+2374 & 2417978344109000000000 & 2418002514333000000000\\
+2376 & 2468091958280000000000 & 2468116608875000000000\\
+2378 & 2519222465904000000000 & 2519247606218000000000\\
+2380 & 2571390070240000000000 & 2571415709799000000000\\
+2382 & 2624615367561000000000 & 2624641516072000000000\\
+2384 & 2678919354638000000000 & 2678946021994000000000\\
+2386 & 2734323436369000000000 & 2734350632652000000000\\
+2388 & 2790849433545000000000 & 2790877169026000000000\\
+2390 & 2848519590762000000000 & 2848547875909000000000\\
+2392 & 2907356584481000000000 & 2907385429961000000000\\
+2394 & 2967383531240000000000 & 2967412947922000000000\\
+2396 & 3028623996015000000000 & 3028653994976000000000\\
+2398 & 3091102000740000000000 & 3091132593265000000000\\
+2400 & 3154842032983000000000 & 3154873230573000000000\\
+2402 & 3219869054785000000000 & 3219900869159000000000\\
+2404 & 3286208511661000000000 & 3286240954761000000000\\
+2406 & 3353886341776000000000 & 3353919425768000000000\\
+2408 & 3422928985275000000000 & 3422962722558000000000\\
+2410 & 3493363393808000000000 & 3493397797014000000000\\
+2412 & 3565217040212000000000 & 3565252122213000000000\\
+2414 & 3638517928385000000000 & 3638553702297000000000\\
+2416 & 3713294603338000000000 & 3713331082526000000000\\
+2418 & 3789576161436000000000 & 3789613359516000000000\\
+2420 & 3867392260825000000000 & 3867430191671000000000\\
+2422 & 3946773132056000000000 & 3946811809805000000000\\
+2424 & 4027749588905000000000 & 4027789027961000000000\\
+2426 & 4110353039392000000000 & 4110393254430000000000\\
+2428 & 4194615497002000000000 & 4194656502974000000000\\
+2430 & 4280569592120000000000 & 4280611404262000000000\\
+2432 & 4368248583670000000000 & 4368291217504000000000\\
+2434 & 4457686370977000000000 & 4457729842318000000000\\
+2436 & 4548917505839000000000 & 4548961830800000000000\\
+2438 & 4641977204829000000000 & 4642022399827000000000\\
+2440 & 4736901361822000000000 & 4736947443583000000000\\
+2442 & 4833726560754000000000 & 4833773546319000000000\\
+2444 & 4932490088613000000000 & 4932537995343000000000\\
+2446 & 5033229948675000000000 & 5033278794259000000000\\
+2448 & 5135984873978000000000 & 5136034676436000000000\\
+2450 & 5240794341050000000000 & 5240845118743000000000\\
+2452 & 5347698583887000000000 & 5347750355521000000000\\
+2454 & 5456738608190000000000 & 5456791392819000000000\\
+2456 & 5567956205857000000000 & 5568010022896000000000\\
+2458 & 5681393969755000000000 & 5681448838983000000000\\
+2460 & 5797095308753000000000 & 5797151250320000000000\\
+2462 & 5915104463034000000000 & 5915161497467000000000\\
+2464 & 6035466519691000000000 & 6035524667903000000000\\
+2466 & 6158227428605000000000 & 6158286711901000000000\\
+2468 & 6283434018621000000000 & 6283494458704000000000\\
+2470 & 6411134014016000000000 & 6411195632997000000000\\
+2472 & 6541376051269000000000 & 6541438871672000000000\\
+2474 & 6674209696142000000000 & 6674273740914000000000\\
+2476 & 6809685461075000000000 & 6809750753589000000000\\
+2478 & 6947854822891000000000 & 6947921386962000000000\\
+2480 & 7088770240840000000000 & 7088838100724000000000\\
+2482 & 7232485174961000000000 & 7232554355369000000000\\
+2484 & 7379054104784000000000 & 7379124630890000000000\\
+2486 & 7528532548382000000000 & 7528604445826000000000\\
+2488 & 7680977081755000000000 & 7681050376661000000000\\
+2490 & 7836445358589000000000 & 7836520077564000000000\\
+2492 & 7994996130358000000000 & 7995072300507000000000\\
+2494 & 8156689266806000000000 & 8156766915741000000000\\
+2496 & 8321585776799000000000 & 8321664932643000000000\\
+2498 & 8489747829553000000000 & 8489828520958000000000\\
+2500 & 8661238776262000000000 & 8661321032409000000000\\
+2502 & 8836123172106000000000 & 8836207022721000000000\\
+2504 & 9014466798672000000000 & 9014552274035000000000\\
+2506 & 9196336686778000000000 & 9196423817731000000000\\
+2508 & 9381801139717000000000 & 9381889957676000000000\\
+2510 & 9570929756918000000000 & 9571020293886000000000\\
+2512 & 9763793458051000000000 & 9763885746621000000000\\
+2514 & 9960464507554000000000 & 9960558580927000000000\\
+2516 & 10161016539622000000000 & 10161112431615000000000\\
+2518 & 10365524583640000000000 & 10365622328699000000000\\
+2520 & 10574065090087000000000 & 10574164723295000000000\\
+2522 & 10786715956903000000000 & 10786817513996000000000\\
+2524 & 11003556556344000000000 & 11003660073719000000000\\
+2526 & 11224667762318000000000 & 11224773277048000000000\\
+2528 & 11450131978220000000000 & 11450239528064000000000\\
+2530 & 11680033165276000000000 & 11680142788693000000000\\
+2532 & 11914456871395000000000 & 11914568607556000000000\\
+2534 & 12153490260553000000000 & 12153604149353000000000\\
+2536 & 12397222142698000000000 & 12397338224772000000000\\
+2538 & 12645743004213000000000 & 12645861320947000000000\\
+2540 & 12899145038918000000000 & 12899265632462000000000\\
+2542 & 13157522179639000000000 & 13157645092923000000000\\
+2544 & 13420970130352000000000 & 13421095407100000000000\\
+2546 & 13689586398903000000000 & 13689714083644000000000\\
+2548 & 13963470330323000000000 & 13963600468411000000000\\
+2550 & 14242723140751000000000 & 14242855778374000000000\\
+2552 & 14527447951959000000000 & 14527583136160000000000\\
+2554 & 14817749826515000000000 & 14817887605203000000000\\
+2556 & 15113735803569000000000 & 15113876225538000000000\\
+2558 & 15415514935299000000000 & 15415658050239000000000\\
+2560 & 15723198324000000000000 & 15723344182519000000000\\
+2562 & 16036899159858000000000 & 16037047813495000000000\\
+2564 & 16356732759394000000000 & 16356884260637000000000\\
+2566 & 16682816604609000000000 & 16682971006912000000000\\
+2568 & 17015270382835000000000 & 17015427740635000000000\\
+2570 & 17354216027296000000000 & 17354376396032000000000\\
+2572 & 17699777758415000000000 & 17699941194543000000000\\
+2574 & 18052082125849000000000 & 18052248686864000000000\\
+2576 & 18411258051296000000000 & 18411427795748000000000\\
+2578 & 18777436872061000000000 & 18777609859577000000000\\
+2580 & 19150752385416000000000 & 19150928676716000000000\\
+2582 & 19531340893751000000000 & 19531520550670000000000\\
+2584 & 19919341250540000000000 & 19919524336046000000000\\
+2586 & 20314894907134000000000 & 20315081485351000000000\\
+2588 & 20718145960396000000000 & 20718336096622000000000\\
+2590 & 21129241201188000000000 & 21129434961917000000000\\
+2592 & 21548330163733000000000 & 21548527616680000000000\\
+2594 & 21975565175865000000000 & 21975766389982000000000\\
+2596 & 22411101410172000000000 & 22411306455674000000000\\
+2598 & 22855096936070000000000 & 22855305884456000000000\\
+2600 & 23307712772798000000000 & 23307925696875000000000\\
+2602 & 23769112943372000000000 & 23769329917279000000000\\
+2604 & 24239464529505000000000 & 24239685628736000000000\\
+2606 & 24718937727507000000000 & 24719163028934000000000\\
+2608 & 25207705905191000000000 & 25207935487091000000000\\
+2610 & 25705945659796000000000 & 25706179601875000000000\\
+2612 & 26213836876944000000000 & 26214075260362000000000\\
+2614 & 26731562790661000000000 & 26731805698059000000000\\
+2616 & 27259310044458000000000 & 27259557559985000000000\\
+2618 & 27797268753520000000000 & 27797520962858000000000\\
+2620 & 28345632567991000000000 & 28345889558386000000000\\
+2622 & 28904598737406000000000 & 28904860597690000000000\\
+2624 & 29474368176256000000000 & 29474634996881000000000\\
+2626 & 30055145530742000000000 & 30055417403806000000000\\
+2628 & 30647139246707000000000 & 30647416265984000000000\\
+2630 & 31250561638785000000000 & 31250843899756000000000\\
+2632 & 31865628960789000000000 & 31865916560671000000000\\
+2634 & 32492561477343000000000 & 32492854515119000000000\\
+2636 & 33131583536799000000000 & 33131882113252000000000\\
+2638 & 33782923645454000000000 & 33783227863199000000000\\
+2640 & 34446814543083000000000 & 34447124506598000000000\\
+2642 & 35123493279824000000000 & 35123809095482000000000\\
+2644 & 35813201294423000000000 & 35813523070530000000000\\
+2646 & 36516184493885000000000 & 36516512340709000000000\\
+2648 & 37232693334525000000000 & 37233027364336000000000\\
+2650 & 37962982904476000000000 & 37963323231579000000000\\
+2652 & 38707313007653000000000 & 38707659748423000000000\\
+2654 & 39465948249214000000000 & 39466301522137000000000\\
+2656 & 40239158122540000000000 & 40239518048245000000000\\
+2658 & 41027217097756000000000 & 41027583799057000000000\\
+2660 & 41830404711827000000000 & 41830778313761000000000\\
+2662 & 42649005660250000000000 & 42649386290115000000000\\
+2664 & 43483309890377000000000 & 43483697677774000000000\\
+2666 & 44333612696386000000000 & 44334007773258000000000\\
+2668 & 45200214815945000000000 & 45200617316620000000000\\
+2670 & 46083422528580000000000 & 46083832589814000000000\\
+2672 & 46983547755794000000000 & 46983965516811000000000\\
+2674 & 47900908162952000000000 & 47901333765490000000000\\
+2676 & 48835827262974000000000 & 48836260851329000000000\\
+2678 & 49788634521862000000000 & 49789076242933000000000\\
+2680 & 50759665466097000000000 & 50760115469431000000000\\
+2682 & 51749261791927000000000 & 51749720229770000000000\\
+2684 & 52757771476601000000000 & 52758238503940000000000\\
+2686 & 53785548891553000000000 & 53786024666168000000000\\
+2688 & 54832954917600000000000 & 54833439600114000000000\\
+2690 & 55900357062167000000000 & 55900850816092000000000\\
+2692 & 56988129578581000000000 & 56988632570374000000000\\
+2694 & 58096653587478000000000 & 58097165986589000000000\\
+2696 & 59226317200342000000000 & 59226839179269000000000\\
+2698 & 60377515645231000000000 & 60378047379574000000000\\
+2700 & 61550651394719000000000 & 61551193063234000000000\\
+2702 & 62746134296089000000000 & 62746686080741000000000\\
+2704 & 63964381703822000000000 & 63964943789847000000000\\
+2706 & 65205818614423000000000 & 65206391190382000000000\\
+2708 & 66470877803618000000000 & 66471461061455000000000\\
+2710 & 67759999965965000000000 & 67760594101068000000000\\
+2712 & 69073633856925000000000 & 69074239068188000000000\\
+2714 & 70412236437431000000000 & 70412852927311000000000\\
+2716 & 71776273020998000000000 & 71776900995583000000000\\
+2718 & 73166217423421000000000 & 73166857092489000000000\\
+2720 & 74582552115100000000000 & 74583203692189000000000\\
+2722 & 76025768376049000000000 & 76026432078520000000000\\
+2724 & 77496366453619000000000 & 77497042502721000000000\\
+2726 & 78994855722993000000000 & 78995544343935000000000\\
+2728 & 80521754850498000000000 & 80522456272517000000000\\
+2730 & 82077591959782000000000 & 82078306416215000000000\\
+2732 & 83662904800908000000000 & 83663632529260000000000\\
+2734 & 85278240922405000000000 & 85278982164427000000000\\
+2736 & 86924157846346000000000 & 86924912848105000000000\\
+2738 & 88601223246479000000000 & 88601992258439000000000\\
+2740 & 90310015129496000000000 & 90310798406587000000000\\
+2742 & 92051122019456000000000 & 92051919821161000000000\\
+2744 & 93825143145454000000000 & 93825955735882000000000\\
+2746 & 95632688632560000000000 & 95633516280531000000000\\
+2748 & 97474379696108000000000 & 97475222675233000000000\\
+2750 & 99350848839375000000000 & 99351707428140000000000\\
+2752 & 101262740054719000000000 & 101263614536572000000000\\
+2754 & 103210709028231000000000 & 103211599691666000000000\\
+2756 & 105195423347964000000000 & 105196330486612000000000\\
+2758 & 107217562715792000000000 & 107218486628509000000000\\
+2760 & 109277819162978000000000 & 109278760153934000000000\\
+2762 & 111376897269490000000000 & 111377855648268000000000\\
+2764 & 113515514387159000000000 & 113516490468843000000000\\
+2766 & 115694400866713000000000 & 115695394971987000000000\\
+2768 & 117914300288781000000000 & 117915312744027000000000\\
+2770 & 120175969698920000000000 & 120177000836314000000000\\
+2772 & 122480179846730000000000 & 122481230004347000000000\\
+2774 & 124827715429143000000000 & 124828784951058000000000\\
+2776 & 127219375337943000000000 & 127220464574335000000000\\
+2778 & 129655972911595000000000 & 129657082218853000000000\\
+2780 & 132138336191455000000000 & 132139465932288000000000\\
+2782 & 134667308182438000000000 & 134668458725983000000000\\
+2784 & 137243747118219000000000 & 137244918840151000000000\\
+2786 & 139868526731038000000000 & 139869720013690000000000\\
+2788 & 142542536526204000000000 & 142543751758675000000000\\
+2790 & 145266682061357000000000 & 145267919639634000000000\\
+2792 & 148041885230584000000000 & 148043145557662000000000\\
+2794 & 150869084553471000000000 & 150870368039471000000000\\
+2796 & 153749235469161000000000 & 153750542531458000000000\\
+2798 & 156683310635525000000000 & 156684641698871000000000\\
+2800 & 159672300233515000000000 & 159673655730166000000000\\
+2802 & 162717212276789000000000 & 162718592646639000000000\\
+2804 & 165819072926718000000000 & 165820478617427000000000\\
+2806 & 168978926812832000000000 & 168980358279963000000000\\
+2808 & 172197837358827000000000 & 172199295065983000000000\\
+2810 & 175476887114217000000000 & 175478371533180000000000\\
+2812 & 178817178091721000000000 & 178818689702591000000000\\
+2814 & 182219832110493000000000 & 182221371401835000000000\\
+2816 & 185685991145284000000000 & 185687558614274000000000\\
+2818 & 189216817681646000000000 & 189218413834218000000000\\
+2820 & 192813495077278000000000 & 192815120428277000000000\\
+2822 & 196477227929606000000000 & 196478883002942000000000\\
+2824 & 200209242449728000000000 & 200210927778531000000000\\
+2826 & 204010786842803000000000 & 204012502969583000000000\\
+2828 & 207883131695015000000000 & 207884879171826000000000\\
+2830 & 211827570367215000000000 & 211829349755816000000000\\
+2832 & 215845419395352000000000 & 215847231267376000000000\\
+2834 & 219938018897810000000000 & 219939863834935000000000\\
+2836 & 224106732989772000000000 & 224108611583893000000000\\
+2838 & 228352950204720000000000 & 228354863058127000000000\\
+2840 & 232678083923205000000000 & 232680031648760000000000\\
+2842 & 237083572808998000000000 & 237085556030317000000000\\
+2844 & 241570881252752000000000 & 241572900604392000000000\\
+2846 & 246141499823300000000000 & 246143555950944000000000\\
+2848 & 250796945726722000000000 & 250799039287376000000000\\
+2850 & 255538763273310000000000 & 255540894935491000000000\\
+2852 & 260368524352559000000000 & 260370694796498000000000\\
+2854 & 265287828916328000000000 & 265290038834167000000000\\
+2856 & 270298305470300000000000 & 270300555566303000000000\\
+2858 & 275401611573897000000000 & 275403902564653000000000\\
+2860 & 280599434348767000000000 & 280601766963401000000000\\
+2862 & 285893490996011000000000 & 285895865976403000000000\\
+2864 & 291285529322283000000000 & 291287947423286000000000\\
+2866 & 296777328274925000000000 & 296779790264584000000000\\
+2868 & 302370698486270000000000 & 302373205146052000000000\\
+2870 & 308067482827288000000000 & 308070034952313000000000\\
+2872 & 313869556970721000000000 & 313872155369990000000000\\
+2874 & 319778829963865000000000 & 319781475460505000000000\\
+2876 & 325797244811168000000000 & 325799938242670000000000\\
+2878 & 331926779066807000000000 & 331929521285271000000000\\
+2880 & 338169445437404000000000 & 338172237309792000000000\\
+2882 & 344527292395068000000000 & 344530134803457000000000\\
+2884 & 351002404800915000000000 & 351005298642756000000000\\
+2886 & 357596904539262000000000 & 357599850727640000000000\\
+2888 & 364312951162659000000000 & 364315950626565000000000\\
+2890 & 371152742547950000000000 & 371155796232551000000000\\
+2892 & 378118515563549000000000 & 378121624430462000000000\\
+2894 & 385212546748102000000000 & 385215711775677000000000\\
+2896 & 392437153000755000000000 & 392440375184362000000000\\
+2898 & 399794692283197000000000 & 399797972635513000000000\\
+2900 & 407287564333683000000000 & 407290903884991000000000\\
+2902 & 414918211393247000000000 & 414921611191733000000000\\
+2904 & 422689118944294000000000 & 422692580056355000000000\\
+2906 & 430602816461791000000000 & 430606339972344000000000\\
+2908 & 438661878177256000000000 & 438665465190054000000000\\
+2910 & 446868923855775000000000 & 446872575493726000000000\\
+2912 & 455226619586241000000000 & 455230336991738000000000\\
+2914 & 463737678585064000000000 & 463741462920314000000000\\
+2916 & 472404862013558000000000 & 472408714460920000000000\\
+2918 & 481230979809232000000000 & 481234901571560000000000\\
+2920 & 490218891531239000000000 & 490222883832230000000000\\
+2922 & 499371507220187000000000 & 499375571304736000000000\\
+2924 & 508691788272583000000000 & 508695925407142000000000\\
+2926 & 518182748330131000000000 & 518186959803077000000000\\
+2928 & 527847454184147000000000 & 527851741306154000000000\\
+2930 & 537689026695331000000000 & 537693390799750000000000\\
+2932 & 547710641729166000000000 & 547715084172406000000000\\
+2934 & 557915531107185000000000 & 557920053269108000000000\\
+2936 & 568306983574394000000000 & 568311586858712000000000\\
+2938 & 578888345783100000000000 & 578893031617778000000000\\
+2940 & 589663023293423000000000 & 589667793131093000000000\\
+2942 & 600634481590781000000000 & 600639336909158000000000\\
+2944 & 611806247120612000000000 & 611811189422919000000000\\
+2946 & 623181908340631000000000 & 623186939156033000000000\\
+2948 & 634765116790914000000000 & 634770237674954000000000\\
+2950 & 646559588182099000000000 & 646564800717149000000000\\
+2952 & 658569103502011000000000 & 658574409297723000000000\\
+2954 & 670797510141016000000000 & 670802910834783000000000\\
+2956 & 683248723036405000000000 & 683254220293832000000000\\
+2958 & 695926725836146000000000 & 695932321351528000000000\\
+2960 & 708835572082305000000000 & 708841267579108000000000\\
+2962 & 721979386414466000000000 & 721985183645824000000000\\
+2964 & 735362365793494000000000 & 735368266542706000000000\\
+2966 & 748988780745960000000000 & 748994786827006000000000\\
+2968 & 762862976629593000000000 & 762869089887645000000000\\
+2970 & 776989374920079000000000 & 776995597232031000000000\\
+2972 & 791372474519590000000000 & 791378807794593000000000\\
+2974 & 806016853087381000000000 & 806023299267386000000000\\
+2976 & 820927168392833000000000 & 820933729453145000000000\\
+2978 & 836108159691304000000000 & 836114837641144000000000\\
+2980 & 851564649123182000000000 & 851571446006258000000000\\
+2982 & 867301543136494000000000 & 867308461031583000000000\\
+2984 & 883323833933501000000000 & 883330874955038000000000\\
+2986 & 899636600941633000000000 & 899643767240313000000000\\
+2988 & 916245012309202000000000 & 916252306072590000000000\\
+2990 & 933154326426280000000000 & 933161749879431000000000\\
+2992 & 950369893471168000000000 & 950377448877256000000000\\
+2994 & 967897156982872000000000 & 967904846643834000000000\\
+2996 & 985741655460022000000000 & 985749481717208000000000\\
+2998 & 1003909023986669000000000 & 1003916989221504000000000\\
+3000 & 1022404995885395000000000 & 1022413102520053000000000\\
+\end{longtable}\endgroup
+
+\section{Final complete family of 947 certified continuous endpoint pairs}\label{app:latest}
+For the assumptions of Theorem~\ref{thm:4000}, these are the authoritative final continuous-family endpoints. This second table is separate from the historical Stage 12 values. Each row gives exact integers; the choice of FKS tail, exact error, and both log brackets is in the companion CSV. In the open strip $Y_g<p<U_g$ there are $U_g-Y_g-1$ integer starting positions, not necessarily primes. Exclusion is still required in the failure zone; the analytic proof only implies what would happen if the specified gap occurred there.
+\begingroup\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{rrrr}
+\toprule
+$g$ & $d$ & $Y_g$ (inclusive)& $U_g$ (inclusive)\\\midrule
+\endfirsthead
+\toprule $g$&$d$&$Y_g$&$U_g$\\\midrule\endhead
+\bottomrule\endfoot
+2108 & 46 & 145593448761995000000 & 145593498013437000000\\
+2110 & 46 & 148797466356220000000 & 148797516715950000000\\
+2112 & 46 & 152070426124154000000 & 152070477616557000000\\
+2114 & 46 & 155413778586313000000 & 155413831236298000000\\
+2116 & 46 & 158829004105229000000 & 158829057938241000000\\
+2118 & 46 & 162317613485816000000 & 162317668527847000000\\
+2120 & 46 & 165881148587554000000 & 165881204865154000000\\
+2122 & 46 & 169521182948713000000 & 169521240489002000000\\
+2124 & 46 & 173239322422838000000 & 173239381253519000000\\
+2126 & 46 & 177037205827756000000 & 177037265977126000000\\
+2128 & 46 & 180916505607315000000 & 180916567104277000000\\
+2130 & 46 & 184878928506125000000 & 184878991380202000000\\
+2132 & 46 & 188926216257538000000 & 188926280538884000000\\
+2134 & 46 & 193060146285118000000 & 193060212004536000000\\
+2136 & 46 & 197282532417876000000 & 197282599606826000000\\
+2138 & 46 & 201595225619514000000 & 201595294310129000000\\
+2140 & 46 & 206000114731961000000 & 206000184957062000000\\
+2142 & 46 & 210499127233468000000 & 210499199026577000000\\
+2144 & 46 & 215094230011542000000 & 215094303406898000000\\
+2146 & 46 & 219787430151007000000 & 219787505183579000000\\
+2148 & 46 & 224580775737475000000 & 224580852442978000000\\
+2150 & 46 & 229476356676528000000 & 229476435091440000000\\
+2152 & 46 & 234476305528902000000 & 234476385690479000000\\
+2154 & 46 & 239582798362000000000 & 239582880308292000000\\
+2156 & 46 & 244798055618013000000 & 244798139387879000000\\
+2158 & 46 & 250124342998997000000 & 250124428632126000000\\
+2160 & 46 & 255563972369218000000 & 255564059906142000000\\
+2162 & 47 & 261119318449443000000 & 261119376382836000000\\
+2164 & 47 & 266792757007743000000 & 266792816227878000000\\
+2166 & 47 & 272586759418312000000 & 272586819953142000000\\
+2168 & 47 & 278503831574829000000 & 278503893452899000000\\
+2170 & 47 & 284546530315653000000 & 284546593566116000000\\
+2172 & 47 & 290717464436907000000 & 290717529089533000000\\
+2174 & 47 & 297019295725274000000 & 297019361810466000000\\
+2176 & 47 & 303454740010867000000 & 303454807559673000000\\
+2178 & 47 & 310026568240577000000 & 310026637284701000000\\
+2180 & 47 & 316737607572257000000 & 316737678144077000000\\
+2182 & 47 & 323590742490172000000 & 323590814622751000000\\
+2184 & 47 & 330588915942094000000 & 330588989669194000000\\
+2186 & 47 & 337735130498463000000 & 337735205854563000000\\
+2188 & 47 & 345032449534035000000 & 345032526554341000000\\
+2190 & 47 & 352483998432437000000 & 352484077152899000000\\
+2192 & 47 & 360092965814069000000 & 360093046271398000000\\
+2194 & 47 & 367862604787790000000 & 367862687019472000000\\
+2196 & 47 & 375796234226853000000 & 375796318271164000000\\
+2198 & 47 & 383897240069523000000 & 383897325965550000000\\
+2200 & 47 & 392169076644875000000 & 392169164432526000000\\
+2202 & 47 & 400615268024223000000 & 400615357744249000000\\
+2204 & 47 & 409239409398680000000 & 409239501092691000000\\
+2206 & 47 & 418045168483345000000 & 418045262193828000000\\
+2208 & 47 & 427036286948607000000 & 427036382718942000000\\
+2210 & 47 & 436216581879089000000 & 436216679753569000000\\
+2212 & 47 & 445589947260753000000 & 445590047284604000000\\
+2214 & 47 & 455160355496697000000 & 455160457716094000000\\
+2216 & 47 & 464931858952182000000 & 464931963414274000000\\
+2218 & 47 & 474908591529448000000 & 474908698282372000000\\
+2220 & 47 & 485094770272875000000 & 485094879365778000000\\
+2222 & 47 & 495494697005059000000 & 495494808488122000000\\
+2224 & 47 & 506112759994398000000 & 506112873918852000000\\
+2226 & 47 & 516953435654763000000 & 516953552072917000000\\
+2228 & 47 & 528021290277880000000 & 528021409243137000000\\
+2230 & 47 & 539320981799019000000 & 539321103365900000000\\
+2232 & 47 & 550857261596625000000 & 550857385820794000000\\
+2234 & 47 & 562634976326536000000 & 562635103264824000000\\
+2236 & 47 & 574659069791428000000 & 574659199501853000000\\
+2238 & 47 & 586934584846151000000 & 586934717387945000000\\
+2240 & 47 & 599466665339639000000 & 599466800773272000000\\
+2242 & 47 & 612260558094067000000 & 612260696481273000000\\
+2244 & 47 & 625321614921967000000 & 625321756325770000000\\
+2246 & 47 & 638655294682010000000 & 638655439166748000000\\
+2248 & 47 & 652267165374173000000 & 652267313005529000000\\
+2250 & 47 & 666162906275048000000 & 666163057120073000000\\
+2252 & 47 & 680348310114021000000 & 680348464241165000000\\
+2254 & 47 & 694829285291106000000 & 694829442770246000000\\
+2256 & 48 & 709611886063663000000 & 709611991113215000000\\
+2258 & 48 & 724702203750857000000 & 724702311082958000000\\
+2260 & 48 & 740106534832414000000 & 740106644495595000000\\
+2262 & 48 & 755831273430031000000 & 755831385473832000000\\
+2264 & 48 & 771882941077738000000 & 771883055552729000000\\
+2266 & 48 & 788268189206509000000 & 788268306164312000000\\
+2268 & 48 & 804993801676301000000 & 804993921169609000000\\
+2270 & 48 & 822066697356384000000 & 822066819438987000000\\
+2272 & 48 & 839493932754889000000 & 839494057481690000000\\
+2274 & 48 & 857282704698472000000 & 857282832125517000000\\
+2276 & 48 & 875440353063045000000 & 875440483247540000000\\
+2278 & 48 & 893974363556510000000 & 893974496556849000000\\
+2280 & 48 & 912892370554484000000 & 912892506430269000000\\
+2282 & 48 & 932202159989987000000 & 932202298802056000000\\
+2284 & 48 & 951911672298102000000 & 951911814108552000000\\
+2286 & 48 & 972029005416643000000 & 972029150288857000000\\
+2288 & 48 & 992562417843853000000 & 992562565842524000000\\
+2290 & 48 & 1013520331754207000000 & 1013520482945367000000\\
+2292 & 48 & 1034911336173401000000 & 1034911490624447000000\\
+2294 & 48 & 1056744190213618000000 & 1056744347993338000000\\
+2296 & 48 & 1079027826370201000000 & 1079027987548805000000\\
+2298 & 48 & 1101771353880867000000 & 1101771518530013000000\\
+2300 & 48 & 1124984062148629000000 & 1124984230341455000000\\
+2302 & 48 & 1148675424229604000000 & 1148675596040756000000\\
+2304 & 48 & 1172855100386915000000 & 1172855275892577000000\\
+2306 & 48 & 1197532941711907000000 & 1197533120989836000000\\
+2308 & 48 & 1222718993813938000000 & 1222719176943488000000\\
+2310 & 48 & 1248423500579992000000 & 1248423687642155000000\\
+2312 & 48 & 1274656908005442000000 & 1274657099082875000000\\
+2314 & 48 & 1301429868097247000000 & 1301430063274307000000\\
+2316 & 48 & 1328753242850943000000 & 1328753442213725000000\\
+2318 & 48 & 1356638108302798000000 & 1356638311939162000000\\
+2320 & 48 & 1385095758658497000000 & 1385095966658110000000\\
+2322 & 48 & 1414137710499803000000 & 1414137922954175000000\\
+2324 & 48 & 1443775707070613000000 & 1443775924073131000000\\
+2326 & 48 & 1474021722643890000000 & 1474021944289858000000\\
+2328 & 48 & 1504887966970951000000 & 1504888193357627000000\\
+2330 & 48 & 1536386889814645000000 & 1536387121041282000000\\
+2332 & 48 & 1568531185567967000000 & 1568531421735851000000\\
+2334 & 48 & 1601333797959675000000 & 1601334039172167000000\\
+2336 & 48 & 1634807924848523000000 & 1634808171211102000000\\
+2338 & 48 & 1668967023107749000000 & 1668967274728050000000\\
+2340 & 48 & 1703824813601461000000 & 1703825070589324000000\\
+2342 & 48 & 1739395286254642000000 & 1739395548722153000000\\
+2344 & 48 & 1775692705218476000000 & 1775692973280010000000\\
+2346 & 48 & 1812731614132755000000 & 1812731887905025000000\\
+2348 & 48 & 1850526841487163000000 & 1850527121089268000000\\
+2350 & 48 & 1889093506083247000000 & 1889093791636714000000\\
+2352 & 49 & 1928447071902018000000 & 1928447264924657000000\\
+2354 & 49 & 1968603157609012000000 & 1968603354736545000000\\
+2356 & 49 & 2009577835024454000000 & 2009578036342341000000\\
+2358 & 49 & 2051387440896755000000 & 2051387646492199000000\\
+2360 & 49 & 2094048631172360000000 & 2094048841134338000000\\
+2362 & 49 & 2137578387101918000000 & 2137578601521221000000\\
+2364 & 49 & 2181994021460823000000 & 2181994240430090000000\\
+2366 & 49 & 2227313184886228000000 & 2227313408499982000000\\
+2368 & 49 & 2273553872332659000000 & 2273554100687346000000\\
+2370 & 49 & 2320734429648401000000 & 2320734662842429000000\\
+2372 & 49 & 2368873560274886000000 & 2368873798408660000000\\
+2374 & 49 & 2417990332071310000000 & 2417990575247277000000\\
+2376 & 49 & 2468104184266791000000 & 2468104432589477000000\\
+2378 & 49 & 2519234934542396000000 & 2519235188118449000000\\
+2380 & 49 & 2571402786245409000000 & 2571403045183640000000\\
+2382 & 49 & 2624628335738261000000 & 2624628600149690000000\\
+2384 & 49 & 2678932579884590000000 & 2678932849882485000000\\
+2386 & 49 & 2734336923674918000000 & 2734337199374842000000\\
+2388 & 49 & 2790863187994519000000 & 2790863469514377000000\\
+2390 & 49 & 2848533617536058000000 & 2848533904996141000000\\
+2392 & 49 & 2907370888859646000000 & 2907371182382681000000\\
+2394 & 49 & 2967398118603006000000 & 2967398418314202000000\\
+2396 & 49 & 3028638871844484000000 & 3028639177871580000000\\
+2398 & 49 & 3091117170621686000000 & 3091117483095006000000\\
+2400 & 49 & 3154857502608594000000 & 3154857821661092000000\\
+2402 & 49 & 3219884829954026000000 & 3219885155721344000000\\
+2404 & 49 & 3286224598284399000000 & 3286224930904914000000\\
+2406 & 49 & 3353902745873768000000 & 3353903085488653000000\\
+2408 & 49 & 3422945712984203000000 & 3422946059737477000000\\
+2410 & 49 & 3493380451379587000000 & 3493380805418172000000\\
+2412 & 49 & 3565234434015996000000 & 3565234795489776000000\\
+2414 & 49 & 3638535664911871000000 & 3638536033973749000000\\
+2416 & 49 & 3713312689201250000000 & 3713313066007209000000\\
+2418 & 49 & 3789594603373379000000 & 3789594988082541000000\\
+2420 & 49 & 3867411065702094000000 & 3867411458476783000000\\
+2422 & 49 & 3946792306868412000000 & 3946792707874218000000\\
+2424 & 49 & 4027769140779847000000 & 4027769550185687000000\\
+2426 & 49 & 4110372975589997000000 & 4110373393568184000000\\
+2428 & 49 & 4194635824922067000000 & 4194636251648376000000\\
+2430 & 49 & 4280590319299992000000 & 4280590754953727000000\\
+2432 & 49 & 4368269717790940000000 & 4368270162555004000000\\
+2434 & 49 & 4457707919863018000000 & 4457708373923983000000\\
+2436 & 49 & 4548939477462075000000 & 4548939941010256000000\\
+2438 & 49 & 4641999607311574000000 & 4642000080541101000000\\
+2440 & 49 & 4736924203439563000000 & 4736924686548457000000\\
+2442 & 49 & 4833749849936851000000 & 4833750343127098000000\\
+2444 & 49 & 4932513833950574000000 & 4932514337428206000000\\
+2446 & 49 & 5033254158917404000000 & 5033254672892576000000\\
+2448 & 49 & 5136009558040727000000 & 5136010082727798000000\\
+2450 & 50 & 5240819595595736000000 & 5240819956054264000000\\
+2452 & 50 & 5347724332413436000000 & 5347724700378031000000\\
+2454 & 50 & 5456764860159674000000 & 5456765235783421000000\\
+2456 & 50 & 5567982970912485000000 & 5567983354351524000000\\
+2458 & 50 & 5681421257719045000000 & 5681421649132637000000\\
+2460 & 50 & 5797123129631981000000 & 5797123529182563000000\\
+2462 & 50 & 5915132827022166000000 & 5915133234875417000000\\
+2464 & 50 & 6035495437172998000000 & 6035495853497900000000\\
+2466 & 50 & 6158256910161225000000 & 6158257335130131000000\\
+2468 & 50 & 6283464075029472000000 & 6283464508818166000000\\
+2470 & 50 & 6411164656255722000000 & 6411165099043493000000\\
+2472 & 50 & 6541407290525092000000 & 6541407742494796000000\\
+2474 & 50 & 6674241543809340000000 & 6674242005147473000000\\
+2476 & 50 & 6809717928759629000000 & 6809718399656398000000\\
+2478 & 50 & 6947887922418189000000 & 6947888403067583000000\\
+2480 & 50 & 7088803984254590000000 & 7088804474854456000000\\
+2482 & 50 & 7232519574532467000000 & 7232520075284580000000\\
+2484 & 50 & 7379089173012615000000 & 7379089684122761000000\\
+2486 & 50 & 7528568297998512000000 & 7528568819676562000000\\
+2488 & 50 & 7681013525730380000000 & 7681014058190369000000\\
+2490 & 50 & 7836482510134062000000 & 7836483053594273000000\\
+2492 & 50 & 7995034002931059000000 & 7995034557614103000000\\
+2494 & 50 & 8156727874116203000000 & 8156728440249105000000\\
+2496 & 50 & 8321625132809546000000 & 8321625710623828000000\\
+2498 & 50 & 8489787948489174000000 & 8489788538220945000000\\
+2500 & 50 & 8661279672611752000000 & 8661280274501796000000\\
+2502 & 50 & 8836164860627748000000 & 8836165474921615000000\\
+2504 & 50 & 9014509294398389000000 & 9014509921346486000000\\
+2506 & 50 & 9196380005021532000000 & 9196380644879219000000\\
+2508 & 50 & 9381845296073757000000 & 9381845949101441000000\\
+2510 & 50 & 9570974767276125000000 & 9570975433739360000000\\
+2512 & 50 & 9763839338591158000000 & 9763840018760744000000\\
+2514 & 50 & 9960511274758749000000 & 9960511968910832000000\\
+2516 & 50 & 10161064210278828000000 & 10161064918695005000000\\
+2518 & 50 & 10365573174848762000000 & 10365573897816185000000\\
+2520 & 50 & 10574114619263587000000 & 10574115357075073000000\\
+2522 & 50 & 10786766441787344000000 & 10786767194741481000000\\
+2524 & 50 & 11003608015003888000000 & 11003608783405148000000\\
+2526 & 50 & 11224720213155740000000 & 11224720997314594000000\\
+2528 & 50 & 11450185439979651000000 & 11450186240212684000000\\
+2530 & 50 & 11680087657047738000000 & 11680088473677765000000\\
+2532 & 50 & 11914512412623175000000 & 11914513245979362000000\\
+2534 & 50 & 12153546871039607000000 & 12153547721457597000000\\
+2536 & 50 & 12397279842613591000000 & 12397280710435624000000\\
+2538 & 50 & 12645801814099550000000 & 12645802699674591000000\\
+2540 & 50 & 12899204979696863000000 & 12899205883380734000000\\
+2542 & 50 & 13157583272618930000000 & 13157584194774441000000\\
+2544 & 50 & 13421032397234164000000 & 13421033338231244000000\\
+2546 & 50 & 13689649861789074000000 & 13689650822004914000000\\
+2548 & 50 & 13963535011723784000000 & 13963535991542971000000\\
+2550 & 51 & 14242789216395299000000 & 14242789910600290000000\\
+2552 & 51 & 14527515295507364000000 & 14527516003873422000000\\
+2554 & 51 & 14817818461806994000000 & 14817819184617159000000\\
+2556 & 51 & 15113805754885244000000 & 15113806492428101000000\\
+2558 & 51 & 15415586227365015000000 & 15415586979934796000000\\
+2560 & 51 & 15723270981998318000000 & 15723271749895014000000\\
+2562 & 51 & 16036973209433489000000 & 16036973992962958000000\\
+2564 & 51 & 16356808226664195000000 & 16356809026138278000000\\
+2566 & 51 & 16682893516172308000000 & 16682894331908939000000\\
+2568 & 51 & 17015348765776908000000 & 17015349598100235000000\\
+2570 & 51 & 17354295909201903000000 & 17354296758442403000000\\
+2572 & 51 & 17699859167374970000000 & 17699860033869573000000\\
+2574 & 51 & 18052165090470728000000 & 18052165974562940000000\\
+2576 & 51 & 18411342600711300000000 & 18411343502751328000000\\
+2578 & 51 & 18777523035937622000000 & 18777523956282502000000\\
+2580 & 51 & 19150840193965114000000 & 19150841132978842000000\\
+2582 & 51 & 19531430377737545000000 & 19531431335791210000000\\
+2584 & 51 & 19919432441293165000000 & 19919433418765085000000\\
+2586 & 51 & 20314987836557441000000 & 20314988833833300000000\\
+2588 & 51 & 20718240660976949000000 & 20718241678449937000000\\
+2590 & 51 & 21129337706009245000000 & 21129338744080204000000\\
+2592 & 51 & 21548428506483807000000 & 21548429565561372000000\\
+2594 & 51 & 21975665390849355000000 & 21975666471350108000000\\
+2596 & 51 & 22411203532323183000000 & 22411204634671801000000\\
+2598 & 51 & 22855201000958349000000 & 22855202125587758000000\\
+2600 & 51 & 23307818816644871000000 & 23307819963996407000000\\
+2602 & 51 & 23769221003061370000000 & 23769222173584933000000\\
+2604 & 51 & 24239574642593829000000 & 24239575836748051000000\\
+2606 & 51 & 24719049932238508000000 & 24719051150490916000000\\
+2608 & 51 & 25207820240506249000000 & 25207821483333436000000\\
+2610 & 51 & 25706062165345803000000 & 25706063433233599000000\\
+2612 & 51 & 26213955593104026000000 & 26213956886547674000000\\
+2614 & 51 & 26731683758541165000000 & 26731685078045501000000\\
+2616 & 51 & 27259433305919726000000 & 27259434651999358000000\\
+2618 & 51 & 27797394351185750000000 & 27797395724365246000000\\
+2620 & 51 & 28345760545261650000000 & 28345761946075726000000\\
+2622 & 51 & 28904729138470088000000 & 28904730567463802000000\\
+2624 & 51 & 29474501046108698000000 & 29474502503837642000000\\
+2626 & 51 & 30055280915195804000000 & 30055282402226308000000\\
+2628 & 51 & 30647277192407648000000 & 30647278709316980000000\\
+2630 & 51 & 31250702193227956000000 & 31250703740604532000000\\
+2632 & 51 & 31865772172331067000000 & 31865773750774661000000\\
+2634 & 51 & 32492707395220189000000 & 32492709005342146000000\\
+2636 & 51 & 33131732211142717000000 & 33131733853566176000000\\
+2638 & 51 & 33783075127304948000000 & 33783076802665058000000\\
+2640 & 51 & 34446968884408866000000 & 34446970593353020000000\\
+2642 & 51 & 35123650533534114000000 & 35123652276722178000000\\
+2644 & 51 & 35813361514388616000000 & 35813363292493163000000\\
+2646 & 51 & 36516347734951736000000 & 36516349548658287000000\\
+2648 & 51 & 37232859652534284000000 & 37232861502541552000000\\
+2650 & 51 & 37963152356280055000000 & 37963154243300196000000\\
+2652 & 52 & 38707485919116538000000 & 38707487307910420000000\\
+2654 & 52 & 39466124416642849000000 & 39466125833200430000000\\
+2656 & 52 & 40239337606036082000000 & 40239339050901411000000\\
+2658 & 52 & 41027399958509033000000 & 41027401432236608000000\\
+2660 & 52 & 41830591012133223000000 & 41830592515288191000000\\
+2662 & 52 & 42649195463532776000000 & 42649196996691131000000\\
+2664 & 52 & 43483503261205038000000 & 43483504824953824000000\\
+2666 & 52 & 44333809700496237000000 & 44333811295433760000000\\
+2668 & 52 & 45200415520260962000000 & 45200417146996996000000\\
+2670 & 52 & 46083627001234720000000 & 46083628660390726000000\\
+2672 & 52 & 46983756066149348000000 & 46983757758358695000000\\
+2674 & 52 & 47901120381621547000000 & 47901122107529733000000\\
+2676 & 52 & 48836043461845326000000 & 48836045222110206000000\\
+2678 & 52 & 49788854774119673000000 & 49788856569411692000000\\
+2680 & 52 & 50759889846243297000000 & 50759891677245725000000\\
+2682 & 52 & 51749490375808822000000 & 51749492243217996000000\\
+2684 & 52 & 52758004341429391000000 & 52758006245954957000000\\
+2686 & 52 & 53785786115931150000000 & 53785788058296317000000\\
+2688 & 52 & 54833196581545709000000 & 54833198562487500000000\\
+2690 & 52 & 55900603247137207000000 & 55900605267406717000000\\
+2692 & 52 & 56988380367499224000000 & 56988382427861886000000\\
+2694 & 52 & 58096909064757370000000 & 58096911165993221000000\\
+2696 & 52 & 59226577451914007000000 & 59226579594817963000000\\
+2698 & 52 & 60377780758572139000000 & 60377782943954272000000\\
+2700 & 52 & 61550921458876182000000 & 61550923687562003000000\\
+2702 & 52 & 62746409401707935000000 & 62746411674538686000000\\
+2704 & 52 & 63964661943176727000000 & 63964664261009668000000\\
+2706 & 52 & 65206104081443379000000 & 65206106445152094000000\\
+2708 & 52 & 66471168593918299000000 & 66471171004392997000000\\
+2710 & 52 & 67760296176874693000000 & 67760298635022520000000\\
+2712 & 52 & 69073935587518588000000 & 69073938094263940000000\\
+2714 & 52 & 70412543788558052000000 & 70412546344842900000000\\
+2716 & 52 & 71776586095314729000000 & 71776588702098945000000\\
+2718 & 52 & 73166536325421521000000 & 73166538983683212000000\\
+2720 & 52 & 74582876951151005000000 & 74582879661886852000000\\
+2722 & 52 & 76026099254419912000000 & 76026102018645515000000\\
+2724 & 52 & 77496703484515772000000 & 77496706303266007000000\\
+2726 & 52 & 78995199018592611000000 & 78995201892921981000000\\
+2728 & 52 & 80522104524983352000000 & 80522107455966360000000\\
+2730 & 52 & 82077948129377423000000 & 82077951118108936000000\\
+2732 & 52 & 83663267583912835000000 & 83663270631508470000000\\
+2734 & 52 & 85278610439232890000000 & 85278613546829393000000\\
+2736 & 52 & 86924534219558449000000 & 86924537388314093000000\\
+2738 & 52 & 88601606600827639000000 & 88601609831922618000000\\
+2740 & 52 & 90310405591955654000000 & 90310408886592496000000\\
+2742 & 52 & 92051519719268284000000 & 92051523078672260000000\\
+2744 & 52 & 93825548214163635000000 & 93825551639583185000000\\
+2746 & 52 & 95633101204057475000000 & 95633104696764635000000\\
+2748 & 52 & 97474799906668544000000 & 97474803467959383000000\\
+2750 & 52 & 99351276827701112000000 & 99351280458896179000000\\
+2752 & 52 & 101263175961983059000000 & 101263179664427836000000\\
+2754 & 52 & 103211152998118709000000 & 103211156773184071000000\\
+2756 & 53 & 105195875996162548000000 & 105195878906353409000000\\
+2758 & 53 & 107218023730900775000000 & 107218026698129794000000\\
+2760 & 53 & 109278288696662760000000 & 109278291722026163000000\\
+2762 & 53 & 111377375476114822000000 & 111377378560729497000000\\
+2764 & 53 & 113516001423829181000000 & 113516004568833056000000\\
+2766 & 53 & 115694896893326222000000 & 115694900099878658000000\\
+2768 & 53 & 117914805468075014000000 & 117914808737357198000000\\
+2770 & 53 & 120176484196519740000000 & 120176487529735087000000\\
+2772 & 53 & 122480703831200867000000 & 122480707229575433000000\\
+2774 & 53 & 124828249072041021000000 & 124828252536823918000000\\
+2776 & 53 & 127219918813866708000000 & 127219922346330532000000\\
+2778 & 53 & 129656526398238218000000 & 129656529999679479000000\\
+2780 & 53 & 132138899869661249000000 & 132138903541400814000000\\
+2782 & 53 & 134667882236255043000000 & 134667885979638585000000\\
+2784 & 53 & 137244331734953046000000 & 137244335551351498000000\\
+2786 & 53 & 139869122101313400000000 & 139869125992123423000000\\
+2788 & 53 & 142543142844017863000000 & 142543146810662317000000\\
+2790 & 53 & 145267299524139061000000 & 145267303568067490000000\\
+2792 & 53 & 148042514039257317000000 & 148042518161946437000000\\
+2794 & 53 & 150869724912509661000000 & 150869729115463862000000\\
+2796 & 53 & 153749887586654997000000 & 153749891871406848000000\\
+2798 & 53 & 156683974723240821000000 & 156683979091351592000000\\
+2800 & 53 & 159672976506958288000000 & 159672980960018474000000\\
+2802 & 53 & 162717900955273900000000 & 162717905494903759000000\\
+2804 & 53 & 165819774233427536000000 & 165819778861277636000000\\
+2806 & 53 & 168979640974888062000000 & 168979645692639833000000\\
+2808 & 53 & 172198564607359261000000 & 172198569416725566000000\\
+2810 & 53 & 175477627684430387000000 & 175477632587156097000000\\
+2812 & 53 & 178817932222967215000000 & 178817937220829793000000\\
+2814 & 53 & 182220600046341036000000 & 182220605141151136000000\\
+2816 & 53 & 185686773133594700000000 & 185686778327196776000000\\
+2818 & 53 & 189217613974646441000000 & 189217619268919365000000\\
+2820 & 53 & 192814305931633900000000 & 192814311328491591000000\\
+2822 & 53 & 196478053606502458000000 & 196478059107894524000000\\
+2824 & 53 & 200210083214943742000000 & 200210088822856132000000\\
+2826 & 53 & 204011642966791904000000 & 204011648683247574000000\\
+2828 & 53 & 207884003452987088000000 & 207884009280046675000000\\
+2830 & 53 & 211828458039217278000000 & 211828463978979792000000\\
+2832 & 53 & 215846323266351632000000 & 215846329320955153000000\\
+2834 & 53 & 219938939257780202000000 & 219938945429402596000000\\
+2836 & 53 & 224107670133776930000000 & 224107676424636573000000\\
+2838 & 53 & 228353904433004690000000 & 228353910845361210000000\\
+2840 & 53 & 232679055541283152000000 & 232679062077438180000000\\
+2842 & 53 & 237084562127742224000000 & 237084568790040158000000\\
+2844 & 53 & 241571888588485884000000 & 241571895379314670000000\\
+2846 & 53 & 246142525497893270000000 & 246142532419685199000000\\
+2848 & 53 & 250797990067686005000000 & 250797997122918515000000\\
+2850 & 53 & 255539826613892861000000 & 255539833805089360000000\\
+2852 & 53 & 260369607031845052000000 & 260369614361575759000000\\
+2854 & 53 & 265288931279337648000000 & 265288938750220440000000\\
+2856 & 53 & 270299427868094831000000 & 270299435482796114000000\\
+2858 & 53 & 275402754363679020000000 & 275402762124914608000000\\
+2860 & 53 & 280600597893986177000000 & 280600605804522192000000\\
+2862 & 54 & 285894676488150566000000 & 285894682907447173000000\\
+2864 & 54 & 291286736331729969000000 & 291286742874423032000000\\
+2866 & 54 & 296778557184820373000000 & 296778563853236767000000\\
+2868 & 54 & 302371949686448659000000 & 302371956482958297000000\\
+2870 & 54 & 308068756714393118000000 & 308068763641409741000000\\
+2872 & 54 & 313870853948319307000000 & 313870861008301273000000\\
+2874 & 54 & 319780150442566460000000 & 319780157638017555000000\\
+2876 & 54 & 325798589208746739000000 & 325798596542217000000000\\
+2878 & 54 & 331928147808322254000000 & 331928155282408810000000\\
+2880 & 54 & 338170838955327516000000 & 338170846572675437000000\\
+2882 & 54 & 344528711129407738000000 & 344528718892710906000000\\
+2884 & 54 & 351003849199346228000000 & 351003857111348221000000\\
+2886 & 54 & 357598375057256953000000 & 357598383120751940000000\\
+2888 & 54 & 364314448263621257000000 & 364314456481454919000000\\
+2890 & 54 & 371154266703350682000000 & 371154275078421140000000\\
+2892 & 54 & 378120067253060805000000 & 378120075788319569000000\\
+2894 & 54 & 385214126459744072000000 & 385214135158197007000000\\
+2896 & 54 & 392438761231032701000000 & 392438770095741008000000\\
+2898 & 54 & 399796329537245844000000 & 399796338571327059000000\\
+2900 & 54 & 407289231125418428000000 & 407289240332047439000000\\
+2902 & 54 & 414919908245512308000000 & 414919917627922393000000\\
+2904 & 54 & 422690846389013683000000 & 422690855950497559000000\\
+2906 & 54 & 430604575040124060000000 & 430604584784034959000000\\
+2908 & 54 & 438663668439755473000000 & 438663678369508230000000\\
+2910 & 54 & 446870746362544104000000 & 446870756481616272000000\\
+2912 & 54 & 455228474907099986000000 & 455228485219032960000000\\
+2914 & 54 & 463739567299714021000000 & 463739577808114193000000\\
+2916 & 54 & 472406784711747195000000 & 472406795420287122000000\\
+2918 & 54 & 481232937090930540000000 & 481232948003350136000000\\
+2920 & 54 & 490220884006808156000000 & 490220895126915903000000\\
+2922 & 54 & 499373535510559397000000 & 499373546842233579000000\\
+2924 & 54 & 508693853009440212000000 & 508693864556630170000000\\
+2926 & 54 & 518184850156087543000000 & 518184861922814955000000\\
+2928 & 54 & 527849593752934695000000 & 527849605743294871000000\\
+2930 & 54 & 537691204671989623000000 & 537691216890152832000000\\
+2932 & 54 & 547712858790232242000000 & 547712871240445056000000\\
+2934 & 54 & 557917787940891021000000 & 557917800627477687000000\\
+2936 & 54 & 568309280880863397000000 & 568309293808227228000000\\
+2938 & 54 & 578890684274548862000000 & 578890697447173657000000\\
+2940 & 54 & 589665403694367967000000 & 589665417116819458000000\\
+2942 & 54 & 600636904638244980000000 & 600636918315172294000000\\
+2944 & 54 & 611808713564336412000000 & 611808727500473572000000\\
+2946 & 54 & 623184418943292303000000 & 623184433143459744000000\\
+2948 & 54 & 634767672328341790000000 & 634767686797447912000000\\
+2950 & 54 & 646562189443499264000000 & 646562204186542004000000\\
+2952 & 54 & 658571751290192252000000 & 658571766312260686000000\\
+2954 & 54 & 670800205272617053000000 & 670800220578893030000000\\
+2956 & 54 & 683251466342133190000000 & 683251481937892989000000\\
+2958 & 54 & 695929518161012757000000 & 695929534051628774000000\\
+2960 & 54 & 708838414285865923000000 & 708838430476808394000000\\
+2962 & 54 & 721982279371069094000000 & 721982295867907842000000\\
+2964 & 54 & 735365310392527526000000 & 735365327200933735000000\\
+2966 & 54 & 748991777892109593000000 & 748991795017857626000000\\
+2968 & 54 & 762866027243095424000000 & 762866044692064658000000\\
+2970 & 55 & 776992481384594295000000 & 776992496267558699000000\\
+2972 & 55 & 791375636366951068000000 & 791375651530611705000000\\
+2974 & 55 & 806020071286582974000000 & 806020086736134963000000\\
+2976 & 55 & 820930443929508901000000 & 820930459670241720000000\\
+2978 & 55 & 836111493568007870000000 & 836111509605307035000000\\
+2980 & 55 & 851568042359668989000000 & 851568058699017765000000\\
+2982 & 55 & 867304996770015851000000 & 867305013416996991000000\\
+2984 & 55 & 883327349019095243000000 & 883327365979392766000000\\
+2986 & 55 & 899640178552426389000000 & 899640195831827376000000\\
+2988 & 55 & 916248653536713336000000 & 916248671141109766000000\\
+2990 & 55 & 933158032380729669000000 & 933158050316120287000000\\
+2992 & 55 & 950373665281791352000000 & 950373683554283565000000\\
+2994 & 55 & 967900995798240236000000 & 967901014414052046000000\\
+2996 & 55 & 985745562448367627000000 & 985745581413829597000000\\
+2998 & 55 & 1003913000336214270000000 & 1003913019657771522000000\\
+3000 & 55 & 1022409042804690163000000 & 1022409062488904414000000\\
+3002 & 55 & 1041239529666814189000000 & 1041239536619666953000000\\
+3004 & 55 & 1060410382836302336000000 & 1060410389919559204000000\\
+3006 & 55 & 1079927647001136457000000 & 1079927654217197794000000\\
+3008 & 55 & 1099797465553264178000000 & 1099797472904573713000000\\
+3010 & 55 & 1120026088814928401000000 & 1120026096303973996000000\\
+3012 & 55 & 1140619875865428136000000 & 1140619883494742567000000\\
+3014 & 55 & 1161585296398510680000000 & 1161585304170672434000000\\
+3016 & 55 & 1182928932610899308000000 & 1182928940528533392000000\\
+3018 & 55 & 1204657481122468781000000 & 1204657489188247545000000\\
+3020 & 55 & 1226777754928589264000000 & 1226777763145233243000000\\
+3022 & 55 & 1249296685385167638000000 & 1249296693755446399000000\\
+3024 & 55 & 1272221324226923733000000 & 1272221332753656745000000\\
+3026 & 55 & 1295558845619447691000000 & 1295558854305505210000000\\
+3028 & 55 & 1319316548245593476000000 & 1319316557093897437000000\\
+3030 & 55 & 1343501857426772487000000 & 1343501866440297425000000\\
+3032 & 55 & 1368122327279720352000000 & 1368122336461494324000000\\
+3034 & 55 & 1393185642909319179000000 & 1393185652262424713000000\\
+3036 & 55 & 1418699622638066967000000 & 1418699632165642024000000\\
+3038 & 55 & 1444672220272795373000000 & 1444672229978034324000000\\
+3040 & 55 & 1471111527409246731000000 & 1471111537295401353000000\\
+3042 & 55 & 1498025775775131072000000 & 1498025785845511561000000\\
+3044 & 55 & 1525423339612293835000000 & 1525423349870269837000000\\
+3046 & 55 & 1553312738098635174000000 & 1553312748547636828000000\\
+3048 & 55 & 1581702637810432007000000 & 1581702648453951018000000\\
+3050 & 55 & 1610601855225724490000000 & 1610601866067315209000000\\
+3052 & 55 & 1640019359269439183000000 & 1640019370312719713000000\\
+3054 & 55 & 1669964273900932010000000 & 1669964285149585327000000\\
+3056 & 55 & 1700445880744645088000000 & 1700445892202420180000000\\
+3058 & 55 & 1731473621764582631000000 & 1731473633435295666000000\\
+3060 & 55 & 1763057101983322492000000 & 1763057113870857994000000\\
+3062 & 55 & 1795206092246291371000000 & 1795206104354603424000000\\
+3064 & 55 & 1827930532032043433000000 & 1827930544365156903000000\\
+3066 & 55 & 1861240532309293931000000 & 1861240544871305712000000\\
+3068 & 55 & 1895146378441471496000000 & 1895146391236551772000000\\
+3070 & 55 & 1929658533139564988000000 & 1929658546171958523000000\\
+3072 & 55 & 1964787639464053255000000 & 1964787652738080699000000\\
+3074 & 55 & 2000544523876718766000000 & 2000544537396777992000000\\
+3076 & 55 & 2036940199343158944000000 & 2036940213113726397000000\\
+3078 & 55 & 2073985868486822009000000 & 2073985882512454086000000\\
+3080 & 56 & 2111692929306600543000000 & 2111692938569548794000000\\
+3082 & 56 & 2150072968438164597000000 & 2150072977872561987000000\\
+3084 & 56 & 2189137779396208320000000 & 2189137789005170052000000\\
+3086 & 56 & 2228899356036134069000000 & 2228899365822830914000000\\
+3088 & 56 & 2269369898444120468000000 & 2269369908411779734000000\\
+3090 & 56 & 2310561816418425301000000 & 2310561826570331826000000\\
+3092 & 56 & 2352487733008383426000000 & 2352487743347880581000000\\
+3094 & 56 & 2395160488112038484000000 & 2395160498642529201000000\\
+3096 & 56 & 2438593142133362173000000 & 2438593152858309984000000\\
+3098 & 56 & 2482798979700030084000000 & 2482798990622960180000000\\
+3100 & 56 & 2527791513442738581000000 & 2527791524567238893000000\\
+3102 & 56 & 2573584487837062911000000 & 2573584499166785204000000\\
+3104 & 56 & 2620191883108872698000000 & 2620191894647533683000000\\
+3106 & 56 & 2667627919204337168000000 & 2667627930955719641000000\\
+3108 & 56 & 2715907059825568954000000 & 2715907071793522948000000\\
+3110 & 56 & 2765044016532972012000000 & 2765044028721415970000000\\
+3112 & 56 & 2815053752915376183000000 & 2815053765328298149000000\\
+3114 & 56 & 2865951488829058190000000 & 2865951501470517026000000\\
+3116 & 56 & 2917752704706766375000000 & 2917752717580892996000000\\
+3118 & 56 & 2970473145937884262000000 & 2970473159048882889000000\\
+3120 & 56 & 3024128827320886134000000 & 3024128840673035573000000\\
+3122 & 56 & 3078736037589256135000000 & 3078736051186911075000000\\
+3124 & 56 & 3134311344012061070000000 & 3134311357859653406000000\\
+3126 & 56 & 3190871597070386010000000 & 3190871611172426186000000\\
+3128 & 56 & 3248433935210861026000000 & 3248433949571939399000000\\
+3130 & 56 & 3307015789677526908000000 & 3307015804302315144000000\\
+3132 & 56 & 3366634889423307577000000 & 3366634904316560060000000\\
+3134 & 56 & 3427309266102377017000000 & 3427309281268932289000000\\
+3136 & 56 & 3489057259144729022000000 & 3489057274589511248000000\\
+3138 & 56 & 3551897520914278849000000 & 3551897536642299298000000\\
+3140 & 56 & 3615849021951846923000000 & 3615849037968205487000000\\
+3142 & 56 & 3680931056304396236000000 & 3680931072614282966000000\\
+3144 & 56 & 3747163246941916775000000 & 3747163263550613449000000\\
+3146 & 56 & 3814565551263372484000000 & 3814565568176254194000000\\
+3148 & 56 & 3883158266693148660000000 & 3883158283915685435000000\\
+3150 & 56 & 3952962036369460515000000 & 3952962053907218965000000\\
+3152 & 56 & 4023997854926206769000000 & 4023997872784851760000000\\
+3154 & 56 & 4096287074369775671000000 & 4096287092555072027000000\\
+3156 & 56 & 4169851410052334694000000 & 4169851428570148931000000\\
+3158 & 56 & 4244712946743159442000000 & 4244712965599461527000000\\
+3160 & 56 & 4320894144799581886000000 & 4320894164000447031000000\\
+3162 & 56 & 4398417846439163106000000 & 4398417865990773588000000\\
+3164 & 56 & 4477307282114721075000000 & 4477307302023368087000000\\
+3166 & 56 & 4557586076993869831000000 & 4557586097265955370000000\\
+3168 & 56 & 4639278257544752592000000 & 4639278278186791374000000\\
+3170 & 56 & 4722408258229677939000000 & 4722408279248299346000000\\
+3172 & 56 & 4807000928308395239000000 & 4807000949710345301000000\\
+3174 & 56 & 4893081538752772881000000 & 4893081560544916293000000\\
+3176 & 56 & 4980675789274670795000000 & 4980675811463992967000000\\
+3178 & 56 & 5069809815468826986000000 & 5069809838062436126000000\\
+3180 & 56 & 5160510196072606552000000 & 5160510219077735785000000\\
+3182 & 56 & 5252803960344490847000000 & 5252803983768500375000000\\
+3184 & 56 & 5346718595563214061000000 & 5346718619413593350000000\\
+3186 & 56 & 5442282054649484577000000 & 5442282078933854588000000\\
+3188 & 56 & 5539522763912259038000000 & 5539522788638374496000000\\
+3190 & 56 & 5638469630921568058000000 & 5638469656097319756000000\\
+3192 & 57 & 5739152056887600375000000 & 5739152073765664837000000\\
+3194 & 57 & 5841599927361616451000000 & 5841599944546383238000000\\
+3196 & 57 & 5945843646529518777000000 & 5945843664026460864000000\\
+3198 & 57 & 6051914128336690163000000 & 6051914146151376434000000\\
+3200 & 57 & 6159842809324187335000000 & 6159842827462284227000000\\
+3202 & 57 & 6269661657304653430000000 & 6269661675771926618000000\\
+3204 & 57 & 6381403180179684826000000 & 6381403198982000923000000\\
+3206 & 57 & 6495100434900917394000000 & 6495100454044245692000000\\
+3208 & 57 & 6610787036577132884000000 & 6610787056067547116000000\\
+3210 & 57 & 6728497167729722338000000 & 6728497187573402474000000\\
+3212 & 57 & 6848265587698880142000000 & 6848265607902114211000000\\
+3214 & 57 & 6970127642202939640000000 & 6970127662772125590000000\\
+3216 & 57 & 7094119273053299109000000 & 7094119293994946689000000\\
+3218 & 57 & 7220277028027425345000000 & 7220277049348158028000000\\
+3220 & 57 & 7348638070902461173000000 & 7348638092609018105000000\\
+3222 & 57 & 7479240191652002844000000 & 7479240213751240829000000\\
+3224 & 57 & 7612121816808653551000000 & 7612121839307549066000000\\
+3226 & 57 & 7747322019995000187000000 & 7747322042900651437000000\\
+3228 & 57 & 7884880532625701977000000 & 7884880555945330978000000\\
+3230 & 57 & 8024837754783421787000000 & 8024837778524376487000000\\
+3232 & 57 & 8167234766271373701000000 & 8167234790441130139000000\\
+3234 & 57 & 8312113337845303957000000 & 8312113362451468452000000\\
+3236 & 57 & 8459515942627766409000000 & 8459515967678077796000000\\
+3238 & 57 & 8609485767707598580000000 & 8609485793209930471000000\\
+3240 & 57 & 8762066725927549782000000 & 8762066751889912874000000\\
+3242 & 57 & 8917303467863059058000000 & 8917303494293603478000000\\
+3244 & 57 & 9075241393995227586000000 & 9075241420902245273000000\\
+3246 & 57 & 9235926667081077796000000 & 9235926694473004926000000\\
+3248 & 57 & 9399406224724239876000000 & 9399406252609659323000000\\
+3250 & 57 & 9565727792149255395000000 & 9565727820536899241000000\\
+3252 & 57 & 9734939895182737676000000 & 9734939924081489755000000\\
+3254 & 57 & 9907091873444679167000000 & 9907091902863577658000000\\
+3256 & 57 & 10082233893753247467000000 & 10082233923701487525000000\\
+3258 & 57 & 10260416963746463861000000 & 10260416994233400297000000\\
+3260 & 57 & 10441692945724211222000000 & 10441692976759361225000000\\
+3262 & 57 & 10626114570714071947000000 & 10626114602307117851000000\\
+3264 & 57 & 10813735452764551220000000 & 10813735484925343321000000\\
+3266 & 57 & 11004610103469296390000000 & 11004610136207855807000000\\
+3268 & 57 & 11198793946725979556000000 & 11198793980052501141000000\\
+3270 & 57 & 11396343333733567656000000 & 11396343367658422950000000\\
+3272 & 57 & 11597315558231762400000000 & 11597315592765502643000000\\
+3274 & 57 & 11801768871986451364000000 & 11801768907139810554000000\\
+3276 & 57 & 12009762500525071408000000 & 12009762536308969408000000\\
+3278 & 57 & 12221356659125846337000000 & 12221356695551392040000000\\
+3280 & 57 & 12436612569064922460000000 & 12436612606143416997000000\\
+3282 & 57 & 12655592474125488308000000 & 12655592511868428320000000\\
+3284 & 57 & 12878359657373028421000000 & 12878359695792109382000000\\
+3286 & 57 & 13104978458200925645000000 & 13104978497308045237000000\\
+3288 & 57 & 13335514289650691986000000 & 13335514329457953536000000\\
+3290 & 57 & 13570033656011174599000000 & 13570033696530890566000000\\
+3292 & 57 & 13808604170701151099000000 & 13808604211945846628000000\\
+3294 & 57 & 14051294574439796989000000 & 14051294616422213517000000\\
+3296 & 57 & 14298174753709577651000000 & 14298174796442676579000000\\
+3298 & 57 & 14549315759516188101000000 & 14549315803013154521000000\\
+3300 & 57 & 14804789826450235482000000 & 14804789870724481972000000\\
+3302 & 57 & 15064670392055432204000000 & 15064670437120602679000000\\
+3304 & 57 & 15329032116508141627000000 & 15329032162378115265000000\\
+3306 & 58 & 15597950910238474731000000 & 15597950941676807174000000\\
+3308 & 58 & 15871503923882363071000000 & 15871503955881738325000000\\
+3310 & 58 & 16149769614270685216000000 & 16149769646840938557000000\\
+3312 & 58 & 16432827735306664360000000 & 16432827768457800434000000\\
+3314 & 58 & 16720759366768983515000000 & 16720759400511179201000000\\
+3316 & 58 & 17013646935965415803000000 & 17013646970309023129000000\\
+3318 & 58 & 17311574239733870055000000 & 17311574274689419155000000\\
+3320 & 58 & 17614626466796327838000000 & 17614626502374529968000000\\
+3322 & 58 & 17922890220471232840000000 & 17922890256682983432000000\\
+3324 & 58 & 18236453541749979613000000 & 18236453578606361390000000\\
+3326 & 58 & 18555405932743236113000000 & 18555405970255522251000000\\
+3328 & 58 & 18879838380502923189000000 & 18879838418682580533000000\\
+3330 & 58 & 19209843381225764257000000 & 19209843420084456587000000\\
+3332 & 58 & 19545514964844409851000000 & 19545515004394001205000000\\
+3334 & 58 & 19886948720012234587000000 & 19886948760264792643000000\\
+3336 & 58 & 20234241819487998330000000 & 20234241860455797836000000\\
+3338 & 58 & 20587493045926659024000000 & 20587493087622185289000000\\
+3340 & 58 & 20946802818082721797000000 & 20946802860518674238000000\\
+3342 & 58 & 21312273217432607559000000 & 21312273260621903313000000\\
+3344 & 58 & 21684008015222624424000000 & 21684008059178402011000000\\
+3346 & 58 & 22062112699949226894000000 & 22062112744684849945000000\\
+3348 & 58 & 22446694505278350937000000 & 22446694550807411985000000\\
+3350 & 58 & 22837862438410717814000000 & 22837862484747042144000000\\
+3352 & 58 & 23235727308900105817000000 & 23235727356057755382000000\\
+3354 & 58 & 23640401757931697033000000 & 23640401805924974435000000\\
+3356 & 58 & 24052000288067715803000000 & 24052000336911168339000000\\
+3358 & 58 & 24470639293467686775000000 & 24470639343176110550000000\\
+3360 & 58 & 24896437090590753363000000 & 24896437141179197470000000\\
+3362 & 58 & 25329513949387612046000000 & 25329514000871382815000000\\
+3364 & 58 & 25769992124989734287000000 & 25769992177384399609000000\\
+3366 & 58 & 26217995889903665990000000 & 26217995943225059703000000\\
+3368 & 58 & 26673651566718314293000000 & 26673651620982540650000000\\
+3370 & 58 & 27137087561333253224000000 & 27137087616556691429000000\\
+3372 & 58 & 27608434396716203316000000 & 27608434452915512134000000\\
+3374 & 58 & 28087824747197965671000000 & 28087824804390088120000000\\
+3376 & 58 & 28575393473313218322000000 & 28575393531515386434000000\\
+3378 & 58 & 29071277657195711962000000 & 29071277716425451630000000\\
+3380 & 58 & 29575616638536533308000000 & 29575616698811669210000000\\
+3382 & 58 & 30088552051114237570000000 & 30088552112452898171000000\\
+3384 & 58 & 30610227859905786644000000 & 30610227922326409285000000\\
+3386 & 58 & 31140790398787366920000000 & 31140790462308702988000000\\
+3388 & 58 & 31680388408834299866000000 & 31680388473475420051000000\\
+3390 & 58 & 32229173077229399972000000 & 32229173143009699608000000\\
+3392 & 58 & 32787298076789278156000000 & 32787298143728482651000000\\
+3394 & 58 & 33354919606118234446000000 & 33354919674236404802000000\\
+3396 & 58 & 33932196430399531643000000 & 33932196499717070064000000\\
+3398 & 58 & 34519289922833991788000000 & 34519289993371647386000000\\
+3400 & 58 & 35116364106736009666000000 & 35116364178514884254000000\\
+3402 & 58 & 35723585698297232220000000 & 35723585771338786202000000\\
+3404 & 58 & 36341124150028309804000000 & 36341124224354368166000000\\
+3406 & 58 & 36969151694889284554000000 & 36969151770522042947000000\\
+3408 & 58 & 37607843391119342929000000 & 37607843468081373855000000\\
+3410 & 58 & 38257377167776823692000000 & 38257377246091082792000000\\
+3412 & 58 & 38917933871000539282000000 & 38917933950690371726000000\\
+3414 & 58 & 39589697311003637696000000 & 39589697392092784677000000\\
+3416 & 58 & 40272854309811403744000000 & 40272854392324009079000000\\
+3418 & 58 & 40967594749754572856000000 & 40967594833715189697000000\\
+3420 & 58 & 41674111622729907528000000 & 41674111708163505181000000\\
+3422 & 59 & 42392601093161331771000000 & 42392601154250571268000000\\
+3424 & 59 & 43123262497372159010000000 & 43123262559532359275000000\\
+3426 & 59 & 43866298472072013444000000 & 43866298535321623516000000\\
+3428 & 59 & 44621914955794235682000000 & 44621915020152016897000000\\
+3430 & 59 & 45390321254873993322000000 & 45390321320359024510000000\\
+3432 & 59 & 46171730097569433442000000 & 46171730164201116204000000\\
+3434 & 59 & 46966357689037530804000000 & 46966357756835594879000000\\
+3436 & 59 & 47774423767177896391000000 & 47774423836162405108000000\\
+3438 & 59 & 48596151659358013194000000 & 48596151729549369019000000\\
+3440 & 59 & 49431768340033571553000000 & 49431768411452521717000000\\
+3442 & 59 & 50281504489277784731000000 & 50281504561945426956000000\\
+3444 & 59 & 51145594552233777002000000 & 51145594626171565324000000\\
+3446 & 59 & 52024276799504351223000000 & 52024276874734101901000000\\
+3448 & 59 & 52917793388493660797000000 & 52917793465037558324000000\\
+3450 & 59 & 53826390425715532142000000 & 53826390503596135353000000\\
+3452 & 59 & 54750318030083408288000000 & 54750318109323656567000000\\
+3454 & 59 & 55689830397197112073000000 & 55689830477820331663000000\\
+3456 & 59 & 56645185864641858725000000 & 56645185946671769137000000\\
+3458 & 59 & 57616646978315182295000000 & 57616647061775902827000000\\
+3460 & 59 & 58604480559797678724000000 & 58604480644713735080000000\\
+3462 & 59 & 59608957774783710056000000 & 59608957861180041078000000\\
+3464 & 59 & 60630354202588459801000000 & 60630354290490424306000000\\
+3466 & 59 & 61668949906747978491000000 & 61668949996181362222000000\\
+3468 & 59 & 62725029506729111298000000 & 62725029597720133988000000\\
+3470 & 59 & 63798882250766456175000000 & 63798882343341778726000000\\
+3472 & 59 & 64890802089843761384000000 & 64890802184030493162000000\\
+3474 & 59 & 66001087752837435577000000 & 66001087848663141823000000\\
+3476 & 59 & 67130042822840111850000000 & 67130042920332821217000000\\
+3478 & 59 & 68277975814682479431000000 & 68277975913870691640000000\\
+3480 & 59 & 69445200253671872978000000 & 69445200354584566597000000\\
+3482 & 59 & 70632034755566389881000000 & 70632034858233030233000000\\
+3484 & 59 & 71838803107803590584000000 & 71838803212254137783000000\\
+3486 & 59 & 73065834352003125785000000 & 73065834458268042901000000\\
+3488 & 59 & 74313462867762927528000000 & 74313462975873188885000000\\
+3490 & 59 & 75582028457768898728000000 & 75582028567755998337000000\\
+3492 & 59 & 76871876434238337616000000 & 76871876546134297746000000\\
+3494 & 59 & 78183357706717640044000000 & 78183357820555019926000000\\
+3496 & 59 & 79516828871255133598000000 & 79516828987067038280000000\\
+3498 & 59 & 80872652300970213107000000 & 80872652418790302442000000\\
+3500 & 59 & 82251196238040267471000000 & 82251196357902765258000000\\
+3502 & 59 & 83652834887127212821000000 & 83652835009066916089000000\\
+3504 & 59 & 85077948510265776973000000 & 85077948634318065422000000\\
+3506 & 59 & 86526923523236014975000000 & 86526923649436860559000000\\
+3508 & 59 & 88000152593442875331000000 & 88000152721828852008000000\\
+3510 & 59 & 89498034739325981401000000 & 89498034869934275031000000\\
+3512 & 59 & 91020975431323142426000000 & 91020975564191560837000000\\
+3514 & 59 & 92569386694411463822000000 & 92569386829578447030000000\\
+3516 & 59 & 94143687212250286855000000 & 94143687349754917456000000\\
+3518 & 59 & 95744302432950553612000000 & 95744302572832567341000000\\
+3520 & 59 & 97371664676495564426000000 & 97371664818795360885000000\\
+3522 & 59 & 99026213243838471661000000 & 99026213388597125218000000\\
+3524 & 59 & 100708394527702236092000000 & 100708394674961506960000000\\
+3526 & 59 & 102418662125108160138000000 & 102418662274910505631000000\\
+3528 & 59 & 104157476951659505949000000 & 104157477104048091919000000\\
+3530 & 59 & 105925307357607105949000000 & 105925307512625818410000000\\
+3532 & 59 & 107722629245724278959000000 & 107722629403417735893000000\\
+3534 & 59 & 109549926191018776544000000 & 109549926351432339905000000\\
+3536 & 59 & 111407689562309901847000000 & 111407689725489689752000000\\
+3538 & 59 & 113296418645699366989000000 & 113296418811692266106000000\\
+3540 & 60 & 115216620791673461484000000 & 115216620917109986968000000\\
+3542 & 60 & 117168811455988675479000000 & 117168811583586103561000000\\
+3544 & 60 & 119153514458134791594000000 & 119153514587929712947000000\\
+3546 & 60 & 121171262026950684430000000 & 121171262158980298747000000\\
+3548 & 60 & 123222594955348281730000000 & 123222595089650407690000000\\
+3550 & 60 & 125308062735770275861000000 & 125308062872383361252000000\\
+3552 & 60 & 127428223697753941586000000 & 127428223836717073594000000\\
+3554 & 60 & 129583645147633250331000000 & 129583645288986165988000000\\
+3556 & 60 & 131774903510411954837000000 & 131774903654195051645000000\\
+3558 & 60 & 134002584473840808900000000 & 134002584620095155620000000\\
+3560 & 60 & 136267283134732584958000000 & 136267283283499932576000000\\
+3562 & 60 & 138569604147549057723000000 & 138569604298871850586000000\\
+3564 & 60 & 140910161875294634901000000 & 140910162029216022040000000\\
+3566 & 60 & 143289580542751836527000000 & 143289580699315683156000000\\
+3568 & 60 & 145708494392094352538000000 & 145708494551345251738000000\\
+3570 & 60 & 148167547840913944137000000 & 148167548002897228730000000\\
+3572 & 60 & 150667395642697998318000000 & 150667395807459752930000000\\
+3574 & 60 & 153208703049795096752000000 & 153208703217382170068000000\\
+3576 & 60 & 155792145978906520202000000 & 155792146149366537419000000\\
+3578 & 60 & 158418411179142177865000000 & 158418411352523553344000000\\
+3580 & 60 & 161088196402680027618000000 & 161088196579031977742000000\\
+3582 & 60 & 163802210578068638245000000 & 163802210757441194471000000\\
+3584 & 60 & 166561173986213138383000000 & 166561174168657160523000000\\
+3586 & 60 & 169365818439085399430000000 & 169365818624652589123000000\\
+3588 & 60 & 172216887461199910880000000 & 172216887649942825297000000\\
+3590 & 60 & 175115136473897426927000000 & 175115136665869492685000000\\
+3592 & 60 & 178061332982479092552000000 & 178061333177734619852000000\\
+3594 & 60 & 181056256766234396001000000 & 181056256964828592997000000\\
+3596 & 60 & 184100700071406942662000000 & 184100700273395930052000000\\
+3598 & 60 & 187195467807142702894000000 & 187195468012583528753000000\\
+3600 & 60 & 190341377744466053683000000 & 190341377953416708523000000\\
+3602 & 60 & 193539260718329611012000000 & 193539260930849043092000000\\
+3604 & 60 & 196789960832784536885000000 & 196789961048932667760000000\\
+3606 & 60 & 200094335669318702024000000 & 200094335889156442342000000\\
+3608 & 60 & 203453256498410792596000000 & 203453256722000058151000000\\
+3610 & 60 & 206867608494349167054000000 & 206867608721752895089000000\\
+3612 & 60 & 210338290953364997411000000 & 210338291184647163187000000\\
+3614 & 60 & 213866217515129968219000000 & 213866217750355601847000000\\
+3616 & 60 & 217452316387669556283000000 & 217452316626904759820000000\\
+3618 & 60 & 221097530575743674914000000 & 221097530819055639737000000\\
+3620 & 60 & 224802818112747238442000000 & 224802818360204262895000000\\
+3622 & 60 & 228569152296183985961000000 & 228569152547855493284000000\\
+3624 & 60 & 232397521926767697956000000 & 232397522182724254502000000\\
+3626 & 60 & 236288931551205745860000000 & 236288931811519079598000000\\
+3628 & 60 & 240244401708720732718000000 & 240244401973463752034000000\\
+3630 & 60 & 244264969181366813301000000 & 244264969450613626095000000\\
+3632 & 60 & 248351687248198124300000000 & 248351687522024057388000000\\
+3634 & 60 & 252505625943347609866000000 & 252505626221829228693000000\\
+3636 & 60 & 256727872318075394879000000 & 256727872601290523543000000\\
+3638 & 60 & 261019530706846738165000000 & 261019530994874479758000000\\
+3640 & 60 & 265381722997500490540000000 & 265381723290421247814000000\\
+3642 & 60 & 269815588905569888314000000 & 269815589203465384677000000\\
+3644 & 60 & 274322286252818431859000000 & 274322286555771732702000000\\
+3646 & 60 & 278902991250054531255000000 & 278902991558150065615000000\\
+3648 & 60 & 283558898784289547043000000 & 283558899097613129617000000\\
+3650 & 60 & 288291222710304813996000000 & 288291223028943667499000000\\
+3652 & 60 & 293101196146694209655000000 & 293101196470736987534000000\\
+3654 & 60 & 297990071776449817480000000 & 297990072105986626989000000\\
+3656 & 60 & 302959122152159236979000000 & 302959122487281662618000000\\
+3658 & 60 & 308009640005884110312000000 & 308009640346685237641000000\\
+3660 & 61 & 313142938600264118222000000 & 313142938873891255272000000\\
+3662 & 61 & 318360351902694196674000000 & 318360352180954784674000000\\
+3664 & 61 & 323663235126672695856000000 & 323663235409643878790000000\\
+3666 & 61 & 329052964917060339412000000 & 329052965204820524123000000\\
+3668 & 61 & 334530939720310796770000000 & 334530940012939673283000000\\
+3670 & 61 & 340098580123956325025000000 & 340098580421534887199000000\\
+3672 & 61 & 345757329201291367549000000 & 345757329503901934051000000\\
+3674 & 61 & 351508652861332368500000000 & 351508653169058604113000000\\
+3676 & 61 & 357354040204133220998000000 & 357354040517060158263000000\\
+3678 & 61 & 363295003881536942246000000 & 363295004199751003448000000\\
+3680 & 61 & 369333080463445361494000000 & 369333080787034380997000000\\
+3682 & 61 & 375469830809689816680000000 & 375469831138743063613000000\\
+3684 & 61 & 381706840447587083165000000 & 381706840782195284466000000\\
+3686 & 61 & 388045719955266003392000000 & 388045720295521367216000000\\
+3688 & 61 & 394488105350851549826000000 & 394488105696847789327000000\\
+3690 & 61 & 401035658487594335449000000 & 401035658839426692930000000\\
+3692 & 61 & 407690067455034886588000000 & 407690067812800158037000000\\
+3694 & 61 & 414453046986293312310000000 & 414453047350089872323000000\\
+3696 & 61 & 421326338871576343209000000 & 421326339241504170303000000\\
+3698 & 61 & 428311712377995070443000000 & 428311712754155772773000000\\
+3700 & 61 & 435410964675788093659000000 & 435410965058284935135000000\\
+3702 & 61 & 442625921271046184186000000 & 442625921659984111004000000\\
+3704 & 61 & 449958436445035987951000000 & 449958436840521655547000000\\
+3706 & 61 & 457410393700221731186000000 & 457410394102363531605000000\\
+3708 & 61 & 464983706213085351493000000 & 464983706621993441196000000\\
+3710 & 61 & 472680317293846957510000000 & 472680317709633285615000000\\
+3712 & 61 & 480502200853189022554000000 & 480502201275967359525000000\\
+3714 & 61 & 488451361876089241535000000 & 488451362305975208321000000\\
+3716 & 61 & 496529836902868526427000000 & 496529837339979624059000000\\
+3718 & 61 & 504739694517562184008000000 & 504739694962017823659000000\\
+3720 & 61 & 513083035843723910666000000 & 513083036295645444191000000\\
+3722 & 61 & 521561995047773853301000000 & 521561995507284604247000000\\
+3724 & 61 & 530178739850003622816000000 & 530178740317228917929000000\\
+3726 & 61 & 538935472043352808020000000 & 538935472518420009242000000\\
+3728 & 61 & 547834428020073222995000000 & 547834428503111759963000000\\
+3730 & 61 & 556877879306398830697000000 & 556877879797540233754000000\\
+3732 & 61 & 566068133105341019956000000 & 566068133604718953682000000\\
+3734 & 61 & 575407532847730672545000000 & 575407533355480969809000000\\
+3736 & 61 & 584898458751630241912000000 & 584898459267890938466000000\\
+3738 & 61 & 594543328390240875934000000 & 594543328915152245542000000\\
+3740 & 61 & 604344597268431452943000000 & 604344597802136043065000000\\
+3742 & 61 & 614304759408018263739000000 & 614304759950660931776000000\\
+3744 & 61 & 624426347941925962684000000 & 624426348493653912784000000\\
+3746 & 61 & 634711935717362328626000000 & 634711936278325149079000000\\
+3748 & 61 & 645164135908141321808000000 & 645164136478491023014000000\\
+3750 & 61 & 655785602636290896320000000 & 655785603216181949360000000\\
+3752 & 61 & 666579031603084029622000000 & 666579032192673405429000000\\
+3754 & 61 & 677547160729633461463000000 & 677547161329080670609000000\\
+3756 & 61 & 688692770807192694645000000 & 688692771416659827751000000\\
+3758 & 61 & 700018686157307899903000000 & 700018686776959668677000000\\
+3760 & 61 & 711527775301967487136000000 & 711527775931971266056000000\\
+3762 & 61 & 723222951643898255738000000 & 723222952284424124388000000\\
+3764 & 61 & 735107174157159218303000000 & 735107174808380004372000000\\
+3766 & 61 & 747183448088186404926000000 & 747183448750277727871000000\\
+3768 & 61 & 759454825667444200131000000 & 759454826340584515532000000\\
+3770 & 61 & 771924406831841041644000000 & 771924407516211686249000000\\
+3772 & 61 & 784595339958069620163000000 & 784595340653854857634000000\\
+3774 & 61 & 797470822607034062470000000 & 797470823314421129846000000\\
+3776 & 61 & 810554102279528957168000000 & 810554102998708112052000000\\
+3778 & 61 & 823848477183337493448000000 & 823848477914502061932000000\\
+3780 & 61 & 837357297011918429105000000 & 837357297755264854441000000\\
+3782 & 62 & 851083963796129281488000000 & 851083964429306780495000000\\
+3784 & 62 & 865031932462530231714000000 & 865031933106250113298000000\\
+3786 & 62 & 879204712012485909219000000 & 879204712666920807910000000\\
+3788 & 62 & 893605866106883886759000000 & 893605866772209217409000000\\
+3790 & 62 & 908239013965670337460000000 & 908239014642064339280000000\\
+3792 & 62 & 923107831219775479930000000 & 923107831907419261219000000\\
+3794 & 62 & 938216050775887367296000000 & 938216051474964950858000000\\
+3796 & 62 & 953567463694264611893000000 & 953567464404962981173000000\\
+3798 & 62 & 969165920079781418301000000 & 969165920802290564229000000\\
+3800 & 62 & 985015329986401118181000000 & 985015330720914086749000000\\
+3802 & 62 & 1001119664335277261720000000 & 1001119665081990202310000000\\
+3804 & 62 & 1017482955846684222810000000 & 1017482956605796437230000000\\
+3806 & 62 & 1034109299985982219040000000 & 1034109300757696211410000000\\
+3808 & 62 & 1051002855923824633860000000 & 1051002856708346161150000000\\
+3810 & 62 & 1068167847510818557080000000 & 1068167848308356680570000000\\
+3812 & 62 & 1085608564266852532520000000 & 1085608565077619669950000000\\
+3814 & 62 & 1103329362385308617940000000 & 1103329363209520596530000000\\
+3816 & 62 & 1121334665752379023320000000 & 1121334666590255133590000000\\
+3818 & 62 & 1139628966981710800250000000 & 1139628967833473850700000000\\
+3820 & 62 & 1158216828464605307170000000 & 1158216829330481679740000000\\
+3822 & 62 & 1177102883436002474070000000 & 1177102884316222180570000000\\
+3824 & 62 & 1196291837056483236530000000 & 1196291837951279975850000000\\
+3826 & 62 & 1215788467510526902590000000 & 1215788468420138118870000000\\
+3828 & 62 & 1235597627121263658670000000 & 1235597628045930600280000000\\
+3830 & 62 & 1255724243481965912240000000 & 1255724244421933691790000000\\
+3832 & 62 & 1276173320604525710950000000 & 1276173321560043366140000000\\
+3834 & 62 & 1296949940085169069760000000 & 1296949941056489625220000000\\
+3836 & 62 & 1318059262287661681600000000 & 1318059263275042211640000000\\
+3838 & 62 & 1339506527544264182590000000 & 1339506528547965874990000000\\
+3840 & 62 & 1361297057374698891420000000 & 1361297058394987112160000000\\
+3842 & 62 & 1383436255723393744520000000 & 1383436256760538103520000000\\
+3844 & 62 & 1405929610215273004880000000 & 1405929611269547422770000000\\
+3846 & 62 & 1428782693430368233990000000 & 1428782694502051009900000000\\
+3848 & 62 & 1452001164197526983230000000 & 1452001165286900863640000000\\
+3850 & 62 & 1475590768907500685290000000 & 1475590770014852933930000000\\
+3852 & 62 & 1499557342845697307020000000 & 1499557343971319775860000000\\
+3854 & 62 & 1523906811544888464920000000 & 1523906812689077666260000000\\
+3856 & 62 & 1548645192158164902660000000 & 1548645193321222082330000000\\
+3858 & 62 & 1573778594852438488530000000 & 1573778596034669700230000000\\
+3860 & 62 & 1599313224222793209810000000 & 1599313225424509390570000000\\
+3862 & 62 & 1625255380727992021370000000 & 1625255381949509068220000000\\
+3864 & 62 & 1651611462147450849120000000 & 1651611463389089696900000000\\
+3866 & 62 & 1678387965059995555060000000 & 1678387966322082255470000000\\
+3868 & 62 & 1705591486344722241110000000 & 1705591487627588042930000000\\
+3870 & 62 & 1733228724704285904530000000 & 1733228726008267335140000000\\
+3872 & 62 & 1761306482210947159210000000 & 1761306483536386107320000000\\
+3874 & 62 & 1789831665875711505580000000 & 1789831667222955305250000000\\
+3876 & 62 & 1818811289240900468070000000 & 1818811290610301984040000000\\
+3878 & 62 & 1848252473996498824300000000 & 1848252475388416538590000000\\
+3880 & 62 & 1878162451620627124770000000 & 1878162453035425224680000000\\
+3882 & 62 & 1908548565044493747660000000 & 1908548566482542215080000000\\
+3884 & 62 & 1939418270342185850400000000 & 1939418271803860552500000000\\
+3886 & 62 & 1970779138445663769850000000 & 1970779139931346551180000000\\
+3888 & 62 & 2002638856885328686600000000 & 2002638858395407462590000000\\
+3890 & 62 & 2035005231556538707520000000 & 2035005233091407559460000000\\
+3892 & 62 & 2067886188512453934970000000 & 2067886190072513206390000000\\
+3894 & 62 & 2101289775783596582360000000 & 2101289777369252976930000000\\
+3896 & 62 & 2135224165224517764990000000 & 2135224166836184445920000000\\
+3898 & 62 & 2169697654387968243160000000 & 2169697656026064934170000000\\
+3900 & 62 & 2204718668426976123300000000 & 2204718670091929211020000000\\
+3902 & 62 & 2240295762025240331920000000 & 2240295763717482970000000000\\
+3904 & 62 & 2276437621356254569960000000 & 2276437623076226784710000000\\
+3906 & 63 & 2313153066174670506280000000 & 2313153067716643151390000000\\
+3908 & 63 & 2350451051423487987430000000 & 2350451052990712327970000000\\
+3910 & 63 & 2388340669895406078940000000 & 2388340671488288931920000000\\
+3912 & 63 & 2426831153903798925700000000 & 2426831155522753555810000000\\
+3914 & 63 & 2465931877493350249830000000 & 2465931879138796470020000000\\
+3916 & 63 & 2505652358580609667970000000 & 2505652360252973941480000000\\
+3918 & 63 & 2546002261126354583780000000 & 2546002262826070127800000000\\
+3920 & 63 & 2586991397340222606870000000 & 2586991399067729497790000000\\
+3922 & 63 & 2628629729918086137110000000 & 2628629731673831417330000000\\
+3924 & 63 & 2670927374312647534710000000 & 2670927376097085321140000000\\
+3926 & 63 & 2713894601037740174860000000 & 2713894602851331769060000000\\
+3928 & 63 & 2757541838006827660760000000 & 2757541839850041660780000000\\
+3930 & 63 & 2801879672906200542550000000 & 2801879674779512956440000000\\
+3932 & 63 & 2846918855603377063890000000 & 2846918857507271425010000000\\
+3934 & 63 & 2892670300591221732850000000 & 2892670302526189216910000000\\
+3936 & 63 & 2939145089468302892260000000 & 2939145091434842436150000000\\
+3938 & 63 & 2986354473456017946520000000 & 2986354475454636368980000000\\
+3940 & 63 & 3034309875953022490530000000 & 3034309877984234614620000000\\
+3942 & 63 & 3083022895127507280950000000 & 3083022897191836058450000000\\
+3944 & 63 & 3132505306547874794550000000 & 3132505308645851432220000000\\
+3946 & 63 & 3182769065852375031750000000 & 3182769067984539119540000000\\
+3948 & 63 & 3233826311458268249850000000 & 3233826313625167891060000000\\
+3950 & 63 & 3285689367311090448810000000 & 3285689369513282392250000000\\
+3952 & 63 & 3338370745674605686810000000 & 3338370747912655460950000000\\
+3954 & 63 & 3391883149962037672490000000 & 3391883152236519721710000000\\
+3956 & 63 & 3446239477609181569490000000 & 3446239479920679392340000000\\
+3958 & 63 & 3501452822990005556390000000 & 3501452825339111846010000000\\
+3960 & 63 & 3557536480375360414730000000 & 3557536482762677201430000000\\
+3962 & 63 & 3614503946935424269860000000 & 3614503949361563065810000000\\
+3964 & 63 & 3672368925786518586240000000 & 3672368928252100532430000000\\
+3966 & 63 & 3731145329082940622450000000 & 3731145331588596637830000000\\
+3968 & 63 & 3790847281154466782560000000 & 3790847283700837715510000000\\
+3970 & 63 & 3851489121690190662160000000 & 3851489124277927444240000000\\
+3972 & 63 & 3913085408969369080730000000 & 3913085411599132882770000000\\
+3974 & 63 & 3975650923139959018830000000 & 3975650925812421409420000000\\
+3976 & 63 & 4039200669545538141230000000 & 4039200672261381247580000000\\
+3978 & 63 & 4103749882101311486500000000 & 4103749884861228157810000000\\
+3980 & 63 & 4169314026719916942850000000 & 4169314029524610916110000000\\
+3982 & 63 & 4235908804787752309820000000 & 4235908807637938378180000000\\
+3984 & 63 & 4303550156692557068840000000 & 4303550159588961252480000000\\
+3986 & 63 & 4372254265402992453760000000 & 4372254268346352173440000000\\
+3988 & 63 & 4442037560100974028090000000 & 4442037563092038281280000000\\
+3990 & 63 & 4512916719867521739940000000 & 4512916722907051279620000000\\
+3992 & 63 & 4584908677422903341380000000 & 4584908680511670857620000000\\
+3994 & 63 & 4658030622921858128210000000 & 4658030626060648432440000000\\
+3996 & 63 & 4732300007804699179950000000 & 4732300010994309392080000000\\
+3998 & 63 & 4807734548705103662300000000 & 4807734551946343400660000000\\
+4000 & 63 & 4884352231415412295600000000 & 4884352234709103869750000000\\
+\end{longtable}\endgroup
+\section{Exact endpoints for four isolated large-gap examples}
+The integers below are printed in blocks of digits to allow line breaks. Concatenating the blocks gives the exact integers. All four are also available in the CSV, with the selected FKS parameter and rational log bounds. No intervening gap sizes are certified by these examples.
+\subsection*{Gap 5000}
+\noindent $Y$:
+\begin{verbatim}
+8518847657187611738140000000000
+\end{verbatim}
+\noindent $U$:
+\begin{verbatim}
+8518847663345361322160000000000
+\end{verbatim}
+\subsection*{Gap 10000}
+\noindent $Y$:
+\begin{verbatim}
+44604374697183753213200000000000000000000000
+\end{verbatim}
+\noindent $U$:
+\begin{verbatim}
+44604374737116153876600000000000000000000000
+\end{verbatim}
+\subsection*{Gap 100000}
+\noindent $Y$:
+\begin{verbatim}
+358084883630522322901000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000
+000000000000000000
+\end{verbatim}
+\noindent $U$:
+\begin{verbatim}
+358084884510984590954000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000
+000000000000000000
+\end{verbatim}
+\subsection*{Gap 180000}
+\noindent $Y$:
+\begin{verbatim}
+297395627482230886975000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000
+00000
+\end{verbatim}
+\noindent $U$:
+\begin{verbatim}
+297395628453603961762000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000000000
+00000
+\end{verbatim}
+
+\begin{thebibliography}{17}
+\bibitem{OEISCount} OEIS Foundation Inc., A006880: Number of primes with at most $n$ digits; $\pi(10^n)$. \url{https://oeis.org/A006880}.
+\bibitem{Dusart} P. Dusart, ``Estimates of Some Functions over Primes without R.H.,'' 2010. \url{https://arxiv.org/abs/1002.0442}.
+\bibitem{Axler2014} C. Axler, ``New bounds for the prime counting function $\pi(x)$,'' \url{https://arxiv.org/abs/1409.1780}.
+\bibitem{Axler2024} C. Axler, ``Effective Estimates for Some Functions Defined over Primes,'' \emph{Integers} \textbf{24} (2024), A34. \url{https://math.colgate.edu/~integers/y34/y34.pdf}.
+\bibitem{Kourbatov} A. Kourbatov, ``Verification of the Firoozbakht conjecture for primes up to four quintillion,'' 2015, with 2023 addendum. \url{https://arxiv.org/abs/1503.01744}.
+\bibitem{KourbatovBounds} A. Kourbatov, ``Upper Bounds for Prime Gaps Related to Firoozbakht's Conjecture,'' \emph{Journal of Integer Sequences} \textbf{18} (2015), Article 15.11.2. \url{https://cs.uwaterloo.ca/journals/JIS/VOL18/Kourbatov/kourb7.html}.
+\bibitem{Visser} M. Visser, ``Verifying the Firoozbakht, Nicholson, and Farhadian Conjectures up to the 81st Maximal Prime Gap,'' \emph{Mathematics} \textbf{7} (2019), 691. \url{https://www.mdpi.com/2227-7390/7/8/691}.
+\bibitem{PGL} Prime Gap List Project, ``Exhaustively analyzed gaps'' (reported frontier $10^{20}$, 8 May 2026). \url{https://primegap-list-project.github.io/fully-analyzed/}.
+\bibitem{Records} Prime Gap List Project, ``Prime gap lists and records.'' \url{https://primegap-list-project.github.io/lists/}.
+\bibitem{Inquiry} F. Banazadeh, ``Inquiry about exhaustive prime-gap coverage near $10^{20}$,'' Prime Gap List Project, GitHub issue \#41, November 2026. \url{https://github.com/primegap-list-project/prime-gap-list/issues/41}.
+\bibitem{BanazadehV1} F. Banazadeh, \emph{A Global Verification Criterion for Firoozbakht's Conjecture for Prime Gaps up to 2072}, Version 1, 19 November 2026. \url{https://doi.org/10.5281/zenodo.24368695}.
+\bibitem{Axler2018} C. Axler, New Estimates for Some Functions Defined over Primes, \emph{Integers} \textbf{18} (2018), A52. \url{https://math.colgate.edu/~integers/s52/s52.pdf}.
+\bibitem{FKS} A. Fiori, H. Kadiri, J. Swidinsky, Sharper bounds for the error term in the Prime Number Theorem, \emph{Research in Number Theory} \textbf{9} (2023), Article 63, arXiv:2206.12557v2. \url{https://arxiv.org/abs/2206.12557}.
+\bibitem{FKSTables} A. Fiori, H. Kadiri, J. Swidinsky, Detailed Tables of Explicit Bounds for Prime Counting Functions, expanded Table 4, p. 95 (and Table 2 for Chebyshev errors). \url{https://www.cs.uleth.ca/~fiori/Docs/PrimeCountingTables.pdf}.
+\bibitem{PZFirst} First occurrence gaps, specialist record site, last updated 4 December 2026, accessed 5 December 2026. \url{https://pzktupel.de/RecordGaps/GAP01FO.php}.
+\bibitem{PZRecords} Record Gaps Between Primes, accessed 5 December 2026. \url{https://pzktupel.de/RecordGaps/GAP01.php}.
+\bibitem{Axler2015Sequence} C. Axler, On a Sequence Involving Prime Numbers, \emph{Journal of Integer Sequences} \textbf{18} (2015), Article 15.7.6, Lemma 20, p.~11. \url{https://www.maths.tcd.ie/EMIS/journals/JIS/VOL18/Axler/axler6.pdf}.
+\bibitem{Kehrig} B. Kehrig, Prime gaps CUDA search code, GitHub, accessed 5 December 2026. \url{https://github.com/briankehrig/prime-gaps-cuda}.
+\end{thebibliography}
+\end{document}
